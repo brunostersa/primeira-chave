@@ -845,12 +845,13 @@
     "titulo": "Lista: quanto custa além da entrada",
     "data": "2026-11-30",
     "hora": "12:00",
-    "status": "aprovado",
+    "status": "publicado",
     "imagens": [],
     "legenda": "Imóvel de R$ 200 mil: o que sai do bolso além da entrada.\n\n1. ITBI, o imposto da prefeitura: cerca de R$ 6 mil numa cidade que cobra 3%.\n2. Registro no cartório: cerca de R$ 2.200 em SP, já com o desconto de primeiro imóvel.\n3. Avaliação do banco: cerca de R$ 1 mil.\n\nNada disso entra no financiamento. Separe junto com a entrada.\n\nE no seu caso? Descubra no link da bio.\n\nValores estimados com base nas regras de financiamento da Caixa (Minha Casa Minha Vida) vigentes em novembro de 2026. As regras podem mudar a qualquer momento. Não é aprovação de crédito.\n\n#primeiroimovel #financiamentoimobiliario #minhacasaminhavida #casapropria #comprarimovel #itbi #cartorio",
     "comentario": "O ITBI muda de cidade para cidade: confira a alíquota na sua prefeitura. Simule a sua parcela: primeirachave.com.br/simulador-financiamento-caixa (estimativa educativa, não é aprovação).",
     "video": "https://primeirachave.com.br/ig/reel-58-lista-custos.mp4",
-    "capa_ms": 10000
+    "capa_ms": 10000,
+    "media_id": "18113520362247121"
   },
   {
     "n": 59,
