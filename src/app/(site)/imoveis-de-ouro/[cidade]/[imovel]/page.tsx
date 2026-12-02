@@ -292,8 +292,17 @@ export default async function PaginaImovelDeOuro({ params }: Props) {
             <div className="flex flex-col gap-2 rounded-[var(--radius-card)] bg-mark p-6">
               <Eyebrow className="text-ink">O segredo, nesta casa</Eyebrow>
               <p className="text-[17px]">
-                Aqui a entrada não zera: o laudo veio em {brl(i.avaliacao.valor)}, praticamente o preço. Para sair sem entrada, a avaliação teria de chegar a {brl(avalParaZerar)}. O lado bom: o laudo já está pronto, então não tem o susto
-                da avaliação vir bem abaixo do preço.{" "}
+                {i.avaliacao.valor > i.preco ? (
+                  <>
+                    O laudo veio em {brl(i.avaliacao.valor)}, {brl(i.avaliacao.valor - i.preco)} acima do preço. Como o banco financia {Math.round(r.prog.ltv * 100)}% do laudo, a entrada cai de{" "}
+                    {brl(i.preco * (1 - r.prog.ltv))} para {brl(r.entrada)}. Para sair sem entrada, a avaliação teria de chegar a {brl(avalParaZerar)}.{" "}
+                  </>
+                ) : (
+                  <>
+                    Aqui a entrada não zera: o laudo veio em {brl(i.avaliacao.valor)}, praticamente o preço. Para sair sem entrada, a avaliação teria de chegar a {brl(avalParaZerar)}. O lado bom: o laudo já está pronto, então não tem o susto
+                    da avaliação vir bem abaixo do preço.{" "}
+                  </>
+                )}
                 <Link href="/financiar-casa-sem-entrada/" className="underline underline-offset-2">
                   Como funciona o segredo
                 </Link>
