@@ -292,12 +292,13 @@
     "titulo": "Renda para 400 mil",
     "data": "2026-12-03",
     "hora": "12:00",
-    "status": "aprovado",
+    "status": "publicado",
     "imagens": [
       "https://primeirachave.com.br/ig/20-1.jpg"
     ],
     "legenda": "Pra financiar um imóvel de R$ 400 mil, a renda da família precisa ser de R$ 7.980 por mês.\n\nÉ o teto da Faixa 3 do MCMV, com parcela de R$ 2.394 e R$ 80 mil de entrada, em 35 anos.\n\nQuem compra junto soma as rendas. Simule o seu caso: link na bio.\n\n#primeiroimovel #financiamentoimobiliario #casapropria #comprarimovel #minhacasaminhavida",
-    "comentario": "MCMV Faixa 3 (8,16% a.a.), 20% de entrada, 420 meses, 30 anos de idade, sem outras dívidas. Estimativa, não é aprovação. Regras conferidas em out/2026."
+    "comentario": "MCMV Faixa 3 (8,16% a.a.), 20% de entrada, 420 meses, 30 anos de idade, sem outras dívidas. Estimativa, não é aprovação. Regras conferidas em out/2026.",
+    "media_id": "18122776145099749"
   },
   {
     "n": 21,
@@ -1041,12 +1042,13 @@
     "titulo": "Fixo: antes de visitar um imóvel",
     "data": "2026-12-02",
     "hora": "12:00",
-    "status": "aprovado",
+    "status": "publicado",
     "imagens": [],
     "legenda": "Antes de visitar um imóvel, faça isso:\n\n1. Saiba quanto o banco te empresta: é isso que define o preço que dá para buscar.\n2. Veja o seu nome no Registrato (é de graça, do Banco Central).\n3. Separe uns 5% do valor para ITBI e cartório.\n4. Visite o bairro de dia e à noite.\n\nSalve para a próxima visita. Descubra o seu número no link da bio.\n\nConteúdo educativo. Não é aprovação de crédito.\n\n#primeiroimovel #financiamentoimobiliario #minhacasaminhavida #casapropria #comprarimovel #visitaimovel",
     "comentario": "Simule a sua parcela: primeirachave.com.br/simulador-financiamento-caixa (estimativa educativa, não é aprovação).",
     "video": "https://primeirachave.com.br/ig/reel-73-fixo-visita.mp4",
-    "capa_ms": 3000
+    "capa_ms": 3000,
+    "media_id": "18112863809252478"
   },
   {
     "n": 74,
