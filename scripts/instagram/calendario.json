@@ -330,7 +330,7 @@
     "titulo": "Financiamento negado",
     "data": "2026-12-08",
     "hora": "12:00",
-    "status": "aprovado",
+    "status": "publicado",
     "imagens": [
       "https://primeirachave.com.br/ig/23-1.jpg",
       "https://primeirachave.com.br/ig/23-2.jpg",
@@ -340,7 +340,8 @@
       "https://primeirachave.com.br/ig/23-6.jpg"
     ],
     "legenda": "Financiamento negado não é uma sentença.\n\nQuase sempre é por um destes motivos: restrição no nome, renda comprometida demais, renda difícil de comprovar ou problema no imóvel.\n\nNão há prazo fixo de espera: dá pra tentar de novo assim que resolver o motivo. E a recusa em si não vira dívida nem restrição.\n\nSimule de novo com os números certos: link na bio.\n\n#primeiroimovel #financiamentoimobiliario #casapropria #comprarimovel #financiamentonegado #score",
-    "comentario": "Conteúdo educativo, não é aprovação. Regras conferidas em out/2026. Primeira Chave não é banco nem a Caixa."
+    "comentario": "Conteúdo educativo, não é aprovação. Regras conferidas em out/2026. Primeira Chave não é banco nem a Caixa.",
+    "media_id": "18400286662162570"
   },
   {
     "n": 24,
