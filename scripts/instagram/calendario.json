@@ -1059,12 +1059,13 @@
     "titulo": "Tabela: qual imóvel cabe no seu salário",
     "data": "2026-12-09",
     "hora": "12:00",
-    "status": "aprovado",
+    "status": "publicado",
     "imagens": [],
     "legenda": "Qual imóvel cabe no seu salário? Salve a tabela.\n\nRenda de R$ 2.000: imóvel até uns R$ 137 mil.\nR$ 3.000: até uns R$ 209 mil.\nR$ 4.000: até R$ 210 mil, o teto do Minha Casa Minha Vida nessa faixa (varia por cidade).\nR$ 6.000: até uns R$ 300 mil.\nR$ 8.000: até uns R$ 400 mil.\n\nA parcela fica em até 30% da renda e a entrada é de 20%. Estimativa com 30 anos de idade, 35 anos de prazo e sem dívidas.\n\nE com o seu salário? Descubra no link da bio.\n\nValores estimados com base nas regras de financiamento da Caixa (Minha Casa Minha Vida) vigentes em novembro de 2026. As regras podem mudar a qualquer momento. Não é aprovação de crédito.\n\n#primeiroimovel #financiamentoimobiliario #minhacasaminhavida #casapropria #comprarimovel #quantoganhar",
     "comentario": "Simule a sua parcela: primeirachave.com.br/simulador-financiamento-caixa (estimativa educativa, não é aprovação).",
     "video": "https://primeirachave.com.br/ig/reel-74-tabela-salario.mp4",
-    "capa_ms": 3000
+    "capa_ms": 3000,
+    "media_id": "18501114667108390"
   },
   {
     "n": 75,
