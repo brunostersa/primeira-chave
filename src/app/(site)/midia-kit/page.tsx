@@ -11,7 +11,7 @@ import { metadadosPagina } from "@/lib/seo";
 
 export const metadata: Metadata = metadadosPagina({
   titulo: "Mídia kit da Primeira Chave para parceiros",
-  descricao: "Para correspondentes Caixa Aqui, corretores e imobiliárias: o seu link de parceiro, logos, o João-de-barro, posts prontos e textos para divulgar a Primeira Chave.",
+  descricao: "Para correspondentes bancários, corretores e imobiliárias: o seu link de indicação, logos, o João-de-barro, posts prontos e textos para divulgar a Primeira Chave.",
   slug: "/midia-kit/",
 });
 

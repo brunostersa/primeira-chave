@@ -1,5 +1,6 @@
 "use client";
 
+import { REGRAS_MES_CURTO } from "@/lib/conteudo/regras";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check, ChevronDown, MessageCircle } from "lucide-react";
@@ -63,7 +64,7 @@ export function Numeros({ estado }: { estado: Estado }) {
           {c.custos && <Linha rotulo="ITBI, cartório e avaliação" valor={brl(c.custos.total)} />}
         </dl>
       </details>
-      <p className="text-xs text-ink-2">Simulação educativa, não é aprovação de crédito. Quem confirma é o banco. O ITBI usa {estado.imovel.itbiPct}% como estimativa: confirme na prefeitura.</p>
+      <p className="text-xs text-ink-2">Simulação educativa com base nas regras da Caixa de {REGRAS_MES_CURTO}, que podem mudar. Não é aprovação de crédito: quem confirma é o banco. O ITBI usa {estado.imovel.itbiPct}% como estimativa: confirme na prefeitura.</p>
     </div>
   );
 }

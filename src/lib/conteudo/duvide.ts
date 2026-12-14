@@ -1,4 +1,6 @@
 import type { Rico } from "./tipos";
+import { PARAMS } from "../financiamento/params";
+import { AVISO_REGRAS_CURTO, REGRA_COTA, REGRA_DESPESAS_NO_FINANCIAMENTO, REGRA_FGTS, REGRA_FGTS_CURTA, REGRAS_MES_CURTO } from "./regras";
 
 /**
  * "Duvide.": as frases que todo mundo repete na compra e venda de imóvel, com o veredito.
@@ -36,7 +38,11 @@ export const VEREDITOS: Record<Veredito, { rotulo: string; frase: string }> = {
 
 export const PUBLICOS: Record<Publico, string> = { comprador: "Quem compra", vendedor: "Quem vende", corretor: "Corretor" };
 
-const RODAPE = "\n\nSalve para mostrar a quem vai comprar. Simule grátis em primeirachave.com.br";
+const RODAPE = `\n\n${AVISO_REGRAS_CURTO}\n\nSalve para mostrar a quem vai comprar. Simule grátis em primeirachave.com.br`;
+
+const LTV = PARAMS.mcmvLtv;
+/** Quanto a avaliação precisa passar do preço para a cota cobrir o preço inteiro (80% → 25%). */
+const ACIMA = Math.round((100 / LTV - 1) * 100);
 
 export const CARTAS: Carta[] = [
   {
@@ -92,14 +98,14 @@ export const CARTAS: Carta[] = [
     publico: ["comprador", "corretor"],
     frase: "Dá para financiar sem entrada, de forma legal.",
     pergunta: "Dá para financiar imóvel sem entrada?",
-    resumo: "O banco empresta até 80% da avaliação, sem passar do preço. Avaliado 25% acima do preço, a entrada zera.",
+    resumo: `Na Caixa, pela prática de ${REGRAS_MES_CURTO}, o banco empresta até ${LTV}% da avaliação, sem passar do preço. Avaliado ${ACIMA}% acima do preço, a entrada pode zerar.`,
     explicacao: [
-      "O banco não empresta sobre o preço combinado: empresta até 80% da [avaliação](g:avaliacao) que o engenheiro dele faz, sem passar do preço de venda. Se o imóvel vale bem mais do que custa, 80% da avaliação cobre o preço inteiro.",
+      `O banco não empresta sobre o preço combinado, e sim sobre a [avaliação](g:avaliacao) que o engenheiro dele faz. ${REGRA_COTA} Se o imóvel vale bem mais do que custa, ${LTV}% da avaliação pode cobrir o preço inteiro.`,
       "Isso acontece de verdade com imóvel abaixo do mercado: usado que precisava de reforma, venda com pressa, herança. O jeito legítimo é um só: **comprar um imóvel que vale mais do que custa** e deixar o laudo dizer quanto vale.",
     ],
-    fazer: ["Procure imóveis abaixo do valor de mercado da região.", "Peça a avaliação do banco antes de pagar sinal.", "Separe perto de 5% para ITBI e cartório: eles não entram no financiamento."],
+    fazer: ["Procure imóveis abaixo do valor de mercado da região.", "Peça a avaliação do banco antes de pagar sinal.", `Separe perto de 5% para ITBI e cartório. ${REGRA_DESPESAS_NO_FINANCIAMENTO}`],
     guia: "sem-entrada-casa",
-    legenda: "O segredo que pouca gente conta: o banco empresta até 80% da AVALIAÇÃO, sem passar do preço. Se o imóvel for avaliado 25% acima do preço, ele financia o preço inteiro. Entrada zero, dentro da regra." + RODAPE,
+    legenda: `O segredo que pouca gente conta: na Caixa, pela prática de ${REGRAS_MES_CURTO}, o banco empresta até ${LTV}% da AVALIAÇÃO, sem passar do preço. Se o imóvel for avaliado ${ACIMA}% acima do preço, ele pode financiar o preço inteiro. Confirme com o banco antes de contar com isso.` + RODAPE,
   },
   {
     id: "quitar-parcela-pequena",
@@ -197,14 +203,14 @@ export const CARTAS: Carta[] = [
     publico: ["vendedor"],
     frase: "Assinou o contrato, o dinheiro cai na conta.",
     pergunta: "Quando o vendedor recebe no financiamento?",
-    resumo: "No financiamento, o banco só paga o vendedor depois do registro no cartório, em geral até 30 dias após a assinatura.",
+    resumo: "No financiamento, o banco só paga o vendedor depois do registro no cartório, o que pode levar algumas semanas depois da assinatura.",
     explicacao: [
       "Na venda financiada, o dinheiro do banco é liberado **depois que o contrato é registrado** na matrícula do imóvel. O [ITBI](g:itbi) precisa ser pago antes do registro.",
       "Por isso, combinar a entrega das chaves ou a mudança para o dia da assinatura pode deixar o vendedor sem o dinheiro e sem o imóvel por algumas semanas.",
     ],
     fazer: ["Combine a entrega das chaves para depois da liberação.", "Acompanhe o pagamento do ITBI e o registro.", "Se você também vai comprar outro imóvel, conte com esse prazo."],
     guia: "registro-do-imovel",
-    legenda: "Vendedor: no financiamento, o dinheiro não cai na assinatura. O banco paga depois do registro no cartório, em geral até 30 dias depois. Combine a entrega das chaves pensando nisso." + RODAPE,
+    legenda: "Vendedor: no financiamento, o dinheiro não cai na assinatura. O banco paga depois do registro no cartório, o que pode levar algumas semanas depois da assinatura. Combine a entrega das chaves pensando nisso." + RODAPE,
   },
   {
     id: "reinvestir-isenta",
@@ -212,14 +218,14 @@ export const CARTAS: Carta[] = [
     publico: ["vendedor"],
     frase: "Se eu reinvestir o dinheiro, não pago imposto.",
     pergunta: "Reinvestir o dinheiro da venda isenta do imposto?",
-    resumo: "Só isenta se o dinheiro for para comprar outro imóvel residencial em até 180 dias. Aplicação, carro ou terreno não contam.",
+    resumo: "Só isenta se o dinheiro for para comprar outro imóvel residencial em até 180 dias, uma vez a cada 5 anos. Aplicação, carro ou terreno não contam.",
     explicacao: [
-      "A isenção do [ganho de capital](g:ganho-de-capital) por reinvestimento tem regra: o dinheiro da venda precisa ir para a **compra de outro imóvel residencial** em até **180 dias**.",
+      "A isenção do [ganho de capital](g:ganho-de-capital) por reinvestimento tem regra: o dinheiro da venda de um imóvel residencial precisa ir para a **compra de outro imóvel residencial** em até **180 dias**. E ela vale **uma vez a cada 5 anos**.",
       "Aplicar no banco, comprar terreno, carro ou imóvel comercial não isenta. E a isenção é proporcional ao que for usado na nova compra.",
     ],
     fazer: ["Planeje a nova compra antes de vender.", "Guarde os comprovantes das duas operações.", "Confirme o seu caso com um contador."],
     guia: "imposto-venda",
-    legenda: "\"Se reinvestir, não paga imposto.\" Só vale se o dinheiro da venda for para comprar outro imóvel residencial em até 180 dias. Aplicação, carro ou terreno não contam." + RODAPE,
+    legenda: "\"Se reinvestir, não paga imposto.\" Só vale se o dinheiro da venda for para comprar outro imóvel residencial em até 180 dias, e uma vez a cada 5 anos. Aplicação, carro ou terreno não contam." + RODAPE,
   },
   {
     id: "cobram-para-aprovar",
@@ -257,14 +263,13 @@ export const CARTAS: Carta[] = [
     publico: ["comprador"],
     frase: "Com FGTS, dá para comprar qualquer imóvel.",
     pergunta: "Posso usar o FGTS em qualquer imóvel?",
-    resumo: "Só em imóvel residencial para morar, com 3 anos de FGTS e sem outro imóvel na cidade. E nunca no ITBI nem no cartório.",
+    resumo: "O imóvel precisa ser residencial, para morar, e você precisa cumprir as regras do FGTS. E ele nunca paga ITBI nem cartório.",
     explicacao: [
-      "O [FGTS](g:fgts) entra na compra com regras: **3 anos** de trabalho com carteira assinada (somando empregos), **não ter imóvel residencial** na cidade onde mora ou trabalha e comprar **imóvel residencial para morar**.",
-      "E ele não paga [ITBI](g:itbi) nem cartório: esses custos saem do seu bolso.",
+      `O [FGTS](g:fgts) entra na compra com regras. ${REGRA_FGTS}`,
     ],
     fazer: ["Some o seu tempo de carteira.", "Veja o saldo no app FGTS.", "Separe o dinheiro de ITBI e cartório à parte."],
     guia: "usar-fgts-comprar",
-    legenda: "FGTS não compra qualquer imóvel: precisa ser residencial, para morar, com 3 anos de carteira e sem outro imóvel na cidade. E ele não paga ITBI nem cartório." + RODAPE,
+    legenda: `FGTS não compra qualquer imóvel: precisa ser residencial, para morar, e você precisa ter ${REGRA_FGTS_CURTA}. E ele não paga ITBI nem cartório.` + RODAPE,
   },
   {
     id: "aprovado-fechado",

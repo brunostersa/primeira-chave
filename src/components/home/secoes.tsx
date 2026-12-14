@@ -1,3 +1,5 @@
+import { REGRAS_MES_CURTO } from "@/lib/conteudo/regras";
+import { PARAMS } from "@/lib/financiamento/params";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -195,8 +197,9 @@ export function Ferramentas() {
 
 export function Numeros() {
   const ivgr = variacaoIvgr(12);
-  const r13 = imovelQueARendaCompra(13000)!;
-  const r13mais = imovelQueARendaCompra(13250)!;
+  const limiteF4 = PARAMS.faixas[PARAMS.faixas.length - 1].rendaAte;
+  const r13 = imovelQueARendaCompra(limiteF4)!;
+  const r13mais = imovelQueARendaCompra(limiteF4 + 250)!;
   const sp = ITBI_SP.cidade;
   const spReal = ITBI_CAPITAIS["São Paulo"];
   const spAnuncio = capitais().find((c) => c.nome === "São Paulo")!;
@@ -204,7 +207,7 @@ export function Numeros() {
   const fatos = [
     { valor: `${ivgr.pct >= 0 ? "+" : ""}${pct(ivgr.pct, 1)}`, texto: "nas avaliações dos bancos em 12 meses", fonte: "Banco Central, IVG-R", href: "/quanto-minha-renda-compra/" },
     { valor: `${sp.financiado}%`, texto: "das compras de casa e apê em São Paulo foram financiadas", fonte: "ITBI pago, Prefeitura de SP", href: "/metro-quadrado-sao-paulo/" },
-    { valor: `−${brl(r13.valor - r13mais.valor)}`, texto: "de crédito para quem passa de R$ 13.000 para R$ 13.250 de renda", fonte: "regras da Caixa, no simulador", href: "/quanto-minha-renda-compra/" },
+    { valor: `−${brl(r13.valor - r13mais.valor)}`, texto: `de crédito estimado para quem passa de ${brl(limiteF4)} para ${brl(limiteF4 + 250)} de renda`, fonte: `regras da Caixa de ${REGRAS_MES_CURTO}`, href: "/quanto-minha-renda-compra/" },
     { valor: brl(spReal.m2), texto: `é o m² pago de verdade em SP: ${abaixo}% abaixo do preço de anúncio`, fonte: "ITBI × FipeZAP", href: "/metro-quadrado-sao-paulo/" },
   ];
   return (

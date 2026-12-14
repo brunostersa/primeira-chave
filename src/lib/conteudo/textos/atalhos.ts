@@ -1,10 +1,13 @@
+import { PARAMS } from "../../financiamento/params";
+import { brl } from "../../format";
+import { REGRA_FGTS } from "../regras";
 import type { Texto } from "../tipos";
 
 export const TEXTOS_ATALHOS: Record<string, Texto> = {
   registrato: {
     tituloSeo: "Registrato: como consultar seu CPF no Banco Central (grátis)",
-    descricao: "Como entrar no Registrato do Banco Central, ver todas as dívidas e contas no seu CPF e o que fazer com o relatório antes de financiar.",
-    resposta: "O Registrato é o serviço **gratuito do Banco Central** que mostra **todas as dívidas, empréstimos e contas** no seu CPF. Entre com a conta **gov.br** em [bcb.gov.br/registrato](https://www.bcb.gov.br/cidadaniafinanceira/registrato).",
+    descricao: "Como entrar no Registrato do Banco Central, ver os empréstimos, financiamentos e contas no seu CPF e o que fazer com o relatório antes de financiar.",
+    resposta: "O Registrato é o serviço **gratuito do Banco Central** que mostra os **empréstimos, financiamentos, contas e chaves Pix** no seu CPF. Entre com a conta **gov.br** em [bcb.gov.br/registrato](https://www.bcb.gov.br/cidadaniafinanceira/registrato). Ele não mostra restrição no Serasa ou no SPC nem protesto: isso você confere nesses serviços.",
     secoes: [
       {
         titulo: "Passo a passo",
@@ -138,21 +141,23 @@ export const TEXTOS_ATALHOS: Record<string, Texto> = {
           {
             figura: {
               id: "fgts-na-compra",
-              alt: "Regras para usar o saldo do FGTS na compra do imóvel: 3 anos de carteira assinada, sem imóvel na cidade e imóvel residencial dentro do teto",
+              alt: "Condições para usar o saldo do FGTS na compra do imóvel: 3 anos de FGTS, sem financiamento ativo pelo SFH, sem imóvel residencial na cidade e imóvel residencial dentro do teto",
               etiqueta: "FGTS na compra do imóvel",
-              titulo: "Três regras",
+              titulo: "Quatro condições",
               destaque: "para o FGTS entrar.",
               esquema: {
                 tipo: "passos",
                 itens: [
                   { titulo: "3 anos de FGTS", texto: "Somando todos os empregos com carteira assinada." },
-                  { titulo: "Sem imóvel na cidade", texto: "Não ter imóvel residencial onde mora ou trabalha." },
-                  { titulo: "Imóvel residencial", texto: "Para morar, dentro do teto do Sistema Financeiro da Habitação." },
+                  { titulo: "Sem financiamento ativo", texto: "Nenhum financiamento ativo pelo SFH, em qualquer lugar do país." },
+                  { titulo: "Sem imóvel na cidade", texto: "Não ter imóvel residencial onde mora ou trabalha, nem nas cidades vizinhas ou na mesma região metropolitana." },
+                  { titulo: "Imóvel residencial", texto: `Urbano, para morar, avaliado em até ${brl(PARAMS.sfhTeto)}.` },
                 ],
               },
-              legenda: "Com as três regras cumpridas, o saldo pode virar parte da entrada.",
+              legenda: "Com as quatro condições cumpridas, o saldo pode virar parte da entrada.",
             },
           },
+          { p: REGRA_FGTS },
           { p: "Os detalhes e as exceções estão em [como usar o FGTS para comprar imóvel](#usar-fgts-comprar). Para conferir os 3 anos, veja o [tempo de carteira](#carteira-trabalho)." },
         ],
       },
@@ -176,7 +181,7 @@ export const TEXTOS_ATALHOS: Record<string, Texto> = {
             lista: [
               "App Habitação CAIXA.",
               "Site [Habitação Digital](https://www.habitacaodigital.caixa.gov.br/acesso-cliente) → Meu financiamento → Ver contrato.",
-              "App CAIXA Tem.",
+              "App CAIXA Tem, em muitos contratos.",
               "WhatsApp da Caixa: 0800 104 0104.",
             ],
           },
@@ -186,7 +191,7 @@ export const TEXTOS_ATALHOS: Record<string, Texto> = {
         titulo: "Já que está aí: adiante parcelas",
         blocos: [
           { p: "Adiantar no começo do contrato reduz muito os juros totais. Dá para usar o [FGTS para abater](#amortizar-fgts). Entenda a diferença em [SAC ou PRICE](#sac-ou-price)." },
-          { aviso: { titulo: "Atrasou?", texto: "O saldo é corrigido com juros, multa e mora. Se apertar, procure o banco antes de atrasar: dá para mudar a data de vencimento." } },
+          { aviso: { titulo: "Atrasou?", texto: "O saldo é corrigido com juros, multa e mora. Se apertar, procure o banco antes de atrasar e pergunte se o seu contrato permite mudar a data de vencimento." } },
         ],
       },
       {
@@ -243,7 +248,7 @@ export const TEXTOS_ATALHOS: Record<string, Texto> = {
         blocos: [
           {
             passos: [
-              { titulo: "Ache o número da matrícula", texto: "Está no IPTU, na escritura ou com o vendedor." },
+              { titulo: "Ache o número da matrícula", texto: "Está na escritura, no contrato anterior ou com o vendedor. O IPTU traz a inscrição da prefeitura, não a matrícula." },
               { titulo: "Peça no ONR", texto: "Em [registradores.onr.org.br](https://registradores.onr.org.br/), escolha o cartório da região do imóvel." },
               { titulo: "Pague a taxa e receba", texto: "A certidão digital chega por e-mail, em geral em poucos dias." },
             ],
@@ -289,8 +294,8 @@ export const TEXTOS_ATALHOS: Record<string, Texto> = {
 
   "carteira-trabalho": {
     tituloSeo: "Como ver o tempo de carteira assinada (regra dos 3 anos do FGTS)",
-    descricao: "Como conferir o tempo de carteira assinada na Carteira de Trabalho Digital e por que os 3 anos importam para usar o FGTS e ter juros menores.",
-    resposta: "Na **Carteira de Trabalho Digital** (app ou gov.br) aparecem todos os seus contratos. Some os períodos: com **3 anos de FGTS**, você usa o saldo na compra e ganha desconto nos juros do [Minha Casa Minha Vida](#minha-casa-minha-vida).",
+    descricao: "Como conferir o tempo de carteira assinada na Carteira de Trabalho Digital e por que os 3 anos importam para usar o FGTS e ter juros menores no MCMV.",
+    resposta: "Na **Carteira de Trabalho Digital** (app ou gov.br) aparecem todos os seus contratos. Some os períodos: com **3 anos de FGTS**, você cumpre a regra do tempo para usar o saldo na compra (as outras condições também contam) e tem desconto nos juros nas Faixas 1 a 3 do [Minha Casa Minha Vida](#minha-casa-minha-vida).",
     secoes: [
       {
         titulo: "Passo a passo",
@@ -321,7 +326,7 @@ export const TEXTOS_ATALHOS: Record<string, Texto> = {
                   { valor: "14 meses", rotulo: "no primeiro emprego" },
                   { valor: "10 meses", rotulo: "no segundo" },
                   { valor: "12 meses", rotulo: "no emprego atual" },
-                  { valor: "= 3 anos", rotulo: "de FGTS: já pode usar na compra", tom: "mark" },
+                  { valor: "= 3 anos", rotulo: "de FGTS: cumpre a regra do tempo; as outras condições também contam", tom: "mark" },
                 ],
               },
               legenda: "Exemplo. Contam os períodos com carteira assinada (e FGTS recolhido), em qualquer empresa.",

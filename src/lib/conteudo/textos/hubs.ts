@@ -1,5 +1,6 @@
 import { PARAMS } from "../../financiamento/params";
-import { pct } from "../../format";
+import { brl, pct } from "../../format";
+import { REGRA_COTA, REGRAS_ANO, REGRAS_MES, REGRAS_MES_CURTO } from "../regras";
 import type { Bloco, NomeCalculo } from "../tipos";
 
 /** Juros nominais dos parâmetros → efetivos ao ano, como a Caixa mostra. */
@@ -71,7 +72,7 @@ export const HUBS_TEXTOS: Record<string, TextoHub> = {
           {
             figura: {
               id: "regras-de-ouro",
-              alt: "As regras do financiamento imobiliário em números: até 80% do valor avaliado, parcela de até 30% da renda, prazo de até 35 anos e cerca de 5% de ITBI e cartório",
+              alt: "As regras do financiamento imobiliário em números: até 80% do valor avaliado, parcela de até 30% da renda, prazo de até 35 anos e de 4% a 6% de ITBI e cartório",
               etiqueta: "Financiamento imobiliário",
               titulo: "Quatro números",
               destaque: "que explicam tudo.",
@@ -81,7 +82,7 @@ export const HUBS_TEXTOS: Record<string, TextoHub> = {
                   { valor: "80%", rotulo: "do valor avaliado é o máximo que o banco empresta", tom: "mark" },
                   { valor: "30%", rotulo: "da renda bruta é o teto da parcela" },
                   { valor: "35 anos", rotulo: "de prazo, se a idade permitir" },
-                  { valor: "~5%", rotulo: "do valor vão para ITBI e cartório, fora do financiamento" },
+                  { valor: "4% a 6%", rotulo: "do valor vão para ITBI e cartório, conforme a cidade e o estado" },
                 ],
               },
             },
@@ -133,15 +134,15 @@ export const HUBS_TEXTOS: Record<string, TextoHub> = {
       },
     ],
     faq: [
-      { q: "Quanto o banco financia do imóvel?", a: "Até 80% do valor de avaliação, sem passar do preço de venda. O resto é a entrada, que pode vir do FGTS." },
-      { q: "Dá para financiar 100% do imóvel?", a: "Só num caso: se a avaliação vier 25% ou mais acima do preço. Mesmo assim, ITBI e cartório ficam por sua conta." },
+      { q: "Quanto o banco financia do imóvel?", a: `${REGRA_COTA} O resto é a entrada, que pode vir do FGTS.` },
+      { q: "Dá para financiar 100% do imóvel?", a: `A entrada pode zerar em dois casos. Na Caixa, pela prática de ${REGRAS_MES_CURTO}, quando a avaliação vem 25% ou mais acima do preço: o banco pode financiar o preço inteiro, se a renda aguentar (confirme com o banco; no imóvel retomado da própria Caixa isso não vale). E no Minha Casa Minha Vida, quando o subsídio do governo somado ao FGTS cobre a entrada. Nos dois casos, ITBI e cartório em geral saem do seu bolso.` },
       { q: "Posso financiar com outra pessoa?", a: "Pode. Quem compra junto soma as rendas, e a parcela tem de caber em 30% da soma." },
     ],
   },
   "minha-casa-minha-vida": {
     intro:
-      "O Minha Casa Minha Vida é o programa do governo com juros menores para quem ganha menos e não tem imóvel no nome. A faixa depende da renda bruta da família, e cada faixa tem um teto de valor do imóvel.",
-    descricao: "Minha Casa Minha Vida 2026: faixas de renda, teto do imóvel, juros e como entrar, conferidos no simulador da Caixa.",
+      "O Minha Casa Minha Vida é o programa do governo com juros menores para quem ganha menos, não tem imóvel residencial nem financiamento habitacional e não recebeu benefício habitacional do governo nos últimos 10 anos (Lei 14.620, art. 9º). A faixa depende da renda bruta da família, e cada faixa tem um teto de valor do imóvel.",
+    descricao: `Minha Casa Minha Vida ${REGRAS_ANO}: faixas de renda, teto do imóvel, juros e como entrar, com base nas regras da Caixa de ${REGRAS_MES}, que podem mudar.`,
     calculo: "faixas-mcmv",
     secoes: [
       {
@@ -150,8 +151,8 @@ export const HUBS_TEXTOS: Record<string, TextoHub> = {
           {
             lista: [
               `Renda bruta da família de até **R$ ${rendaMax.toLocaleString("pt-BR")} por mês**, somando quem compra junto.`,
-              "**Não ter imóvel residencial** no nome.",
-              "**Não ter recebido** subsídio de outro programa habitacional do governo.",
+              "**Não ter imóvel residencial** nem **financiamento habitacional** (pelo FGTS ou pelo SFH).",
+              "**Não ter recebido** benefício de programa habitacional do governo nos últimos 10 anos (Lei 14.620, art. 9º).",
               "Ter a **parcela dentro de 30% da renda** e o nome sem restrição, como em qualquer financiamento.",
             ],
           },
@@ -163,8 +164,8 @@ export const HUBS_TEXTOS: Record<string, TextoHub> = {
           {
             figura: {
               id: "juros-por-faixa",
-              alt: "Juros do Minha Casa Minha Vida por faixa de renda em 2026, comparados aos juros da linha de mercado (SBPE) da Caixa",
-              etiqueta: "Minha Casa Minha Vida 2026",
+              alt: `Juros do Minha Casa Minha Vida por faixa de renda em ${REGRAS_ANO}, comparados aos juros da linha de mercado (SBPE) da Caixa`,
+              etiqueta: `Minha Casa Minha Vida ${REGRAS_ANO}`,
               titulo: "Quanto menor a renda,",
               destaque: "menor o juro.",
               esquema: {
@@ -174,7 +175,7 @@ export const HUBS_TEXTOS: Record<string, TextoHub> = {
                   { rotulo: "Fora do programa", valor: efetivo(PARAMS.sbpeJuros), texto: `${pct(efetivo(PARAMS.sbpeJuros), 2)} a.a.`, tom: "planta" as const },
                 ],
               },
-              legenda: "Juros efetivos ao ano para quem não tem 3 anos de FGTS, conferidos no simulador da Caixa. Com 3 anos de FGTS, as faixas 1 a 3 ganham desconto.",
+              legenda: `Juros efetivos ao ano para quem não tem 3 anos de FGTS, com base nas regras da Caixa de ${REGRAS_MES_CURTO}, que podem mudar. Com 3 anos de FGTS, as faixas 1 a 3 ganham desconto.`,
             },
           },
           { p: "A faixa também define o **teto do imóvel**. Veja a tabela completa em [faixas do Minha Casa Minha Vida](#mcmv-faixas) e descubra a sua no [simulador](#simulador)." },
@@ -196,9 +197,9 @@ export const HUBS_TEXTOS: Record<string, TextoHub> = {
       },
     ],
     faq: [
-      { q: "Qual a renda máxima para o Minha Casa Minha Vida?", a: "Em 2026, renda bruta familiar de até R$ 13 mil por mês, na faixa 4. Acima disso, o financiamento é pela linha de mercado." },
+      { q: "Qual a renda máxima para o Minha Casa Minha Vida?", a: `Pelas regras de ${REGRAS_MES}, renda bruta familiar de até ${brl(rendaMax)} por mês, na faixa ${faixas[faixas.length - 1].faixa}. Acima disso, o financiamento é pela linha de mercado.` },
       { q: "Posso comprar imóvel usado pelo programa?", a: "Pode, desde que dentro do teto da sua faixa e aprovado na avaliação do banco." },
-      { q: "Quem já tem imóvel pode entrar?", a: "Em regra, não: o programa é para quem não tem imóvel residencial no nome." },
+      { q: "Quem já tem imóvel pode entrar?", a: "Em regra, não: o programa é para quem não tem imóvel residencial nem financiamento habitacional, e não recebeu benefício habitacional do governo nos últimos 10 anos (Lei 14.620, art. 9º)." },
       { q: "Casa Verde e Amarela ainda existe?", a: "Não. O programa voltou a se chamar Minha Casa Minha Vida em 2023, com novas faixas e juros." },
     ],
   },
@@ -234,7 +235,7 @@ export const HUBS_TEXTOS: Record<string, TextoHub> = {
       {
         titulo: "Dá para financiar e usar o FGTS?",
         blocos: [
-          { p: "Depende de cada imóvel: o anúncio diz se aceita **financiamento** e **FGTS**. Quando aceita, a Caixa financia sobre o **menor valor entre o preço e a avaliação**. Por isso, no imóvel da própria Caixa, a regra da avaliação acima do preço não zera a entrada. Detalhes em [financiar imóvel de leilão](#financiar-leilao)." },
+          { p: "Depende de cada imóvel: o anúncio diz se aceita **financiamento** e **FGTS**. Quando aceita, vale a regra dos imóveis retomados: a Caixa financia sobre o **menor valor entre o preço e a avaliação**. Por isso, no imóvel retomado da própria Caixa, a regra da avaliação acima do preço não zera a entrada. Detalhes em [financiar imóvel de leilão](#financiar-leilao)." },
         ],
       },
       {
@@ -280,7 +281,7 @@ export const HUBS_TEXTOS: Record<string, TextoHub> = {
     ],
     faq: [
       { q: "O leilão da Caixa é seguro?", a: "É uma venda oficial, mas o risco está no imóvel: ocupação, dívidas e estado. Leia o edital e a matrícula antes do lance." },
-      { q: "Imóvel do leilão da Caixa pode ser financiado?", a: "Só os que o anúncio marca como aceitando financiamento. A Caixa financia sobre o menor valor entre o preço e a avaliação." },
+      { q: "Imóvel do leilão da Caixa pode ser financiado?", a: "Só os que o anúncio marca como aceitando financiamento. Nos imóveis retomados, a Caixa financia sobre o menor valor entre o preço e a avaliação (regra própria desses imóveis)." },
       { q: "Quem paga o condomínio e o IPTU atrasados?", a: "Depende do edital de cada imóvel. A cláusula de despesas diz o que fica com o comprador." },
       { q: "Dá para visitar o imóvel antes?", a: "Quando está desocupado, às vezes. Ocupado, quase nunca. Por isso a reserva para reforma é obrigatória na conta." },
     ],
@@ -336,7 +337,7 @@ export const HUBS_TEXTOS: Record<string, TextoHub> = {
     ],
   },
   ferramentas: {
-    intro: "Calculadoras que respondem com o seu número, usando as mesmas regras do simulador da Caixa.",
+    intro: `Calculadoras que respondem com o seu número, com base nas regras da Caixa de ${REGRAS_MES}, que podem mudar. Não é aprovação de crédito.`,
     descricao: "Ferramentas gratuitas: simulador de financiamento, simulador do Minha Casa Minha Vida, calculadora de ITBI e de imposto na venda.",
     secoes: [
       {
@@ -355,7 +356,7 @@ export const HUBS_TEXTOS: Record<string, TextoHub> = {
       },
     ],
     faq: [
-      { q: "As ferramentas são gratuitas?", a: "Sim, sem cadastro. Os números usam as regras da Caixa conferidas no simulador oficial e dados públicos de mercado." },
+      { q: "As ferramentas são gratuitas?", a: `Sim, sem cadastro. Os números são estimativas com base nas regras da Caixa de ${REGRAS_MES}, que podem mudar, e em dados públicos de mercado. Não é aprovação de crédito.` },
     ],
   },
 };

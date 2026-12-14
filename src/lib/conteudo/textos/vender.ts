@@ -2,7 +2,7 @@ import type { Texto } from "../tipos";
 
 export const TEXTOS_VENDER: Record<string, Texto> = {
   "vender-para-quem-financia": {
-    tituloSeo: "Como vender um imóvel pela Caixa (para quem vai financiar)",
+    tituloSeo: "Como vender para quem vai financiar pela Caixa",
     descricao: "Como a venda para um comprador que financia funciona: a avaliação do banco dele, os documentos que você entrega e quando você recebe.",
     resposta: "Quase todo comprador financia, e o banco dele vai **avaliar o seu imóvel**. Se a [avaliação](g:avaliacao) vier abaixo do preço, o comprador precisa cobrir a diferença — ou o negócio trava. Você recebe **depois do [registro](g:registro)**.",
     secoes: [
@@ -53,7 +53,7 @@ export const TEXTOS_VENDER: Record<string, Texto> = {
               { titulo: "Sinal", texto: "Combinado em contrato de compra e venda. Veja [o que não pode faltar](#contrato-compra-venda)." },
               { titulo: "Documentos", texto: "Você entrega os seus e os do imóvel: [lista completa](#documentos-vender)." },
               { titulo: "Assinatura no banco", texto: "Você assina junto com o comprador." },
-              { titulo: "Registro e pagamento", texto: "Registrado o contrato (até 30 dias), o banco deposita o valor financiado." },
+              { titulo: "Registro e pagamento", texto: "O contrato dá 30 dias para levá-lo ao cartório, que tem até 10 dias depois do protocolo para registrar. Registrado, o banco deposita o valor financiado." },
             ],
           },
         ],
@@ -83,7 +83,7 @@ export const TEXTOS_VENDER: Record<string, Texto> = {
           {
             figura: {
               id: "dinheiro-da-venda",
-              alt: "Como vender imóvel financiado: venda por R$ 290 mil, R$ 95 mil quitam o saldo devedor no banco do vendedor e R$ 195 mil vão para quem vende",
+              alt: "Como vender imóvel financiado: venda por R$ 290 mil, R$ 69 mil quitam o saldo devedor no banco do vendedor e R$ 221 mil vão para quem vende",
               etiqueta: "Vender imóvel financiado",
               titulo: "A venda quita a dívida;",
               destaque: "o resto é seu.",
@@ -91,20 +91,20 @@ export const TEXTOS_VENDER: Record<string, Texto> = {
                 tipo: "divisao",
                 total: "venda por R$ 290 mil",
                 partes: [
-                  { rotulo: "quita o seu saldo devedor", valor: 95000, texto: "R$ 95 mil", tom: "planta" },
-                  { rotulo: "vai para a sua conta", valor: 195000, texto: "R$ 195 mil", tom: "mark" },
+                  { rotulo: "quita o seu saldo devedor", valor: 69000, texto: "R$ 69 mil", tom: "planta" },
+                  { rotulo: "vai para a sua conta", valor: 221000, texto: "R$ 221 mil", tom: "mark" },
                 ],
               },
-              legenda: "Exemplo: imóvel comprado por R$ 130 mil, com R$ 35 mil abatidos em cerca de 10 anos de parcelas.",
+              legenda: "Exemplo: imóvel comprado por R$ 130 mil, com R$ 104 mil financiados e R$ 35 mil abatidos em cerca de 10 anos de parcelas.",
             },
           },
           {
             passos: [
-              { titulo: "A compra", texto: "O imóvel foi comprado por **R$ 130 mil**, financiado." },
-              { titulo: "Dez anos de parcelas", texto: "Em cerca de 10 anos, as parcelas abateram **R$ 35 mil** da dívida. O saldo devedor ficou em **R$ 95 mil**." },
+              { titulo: "A compra", texto: "O imóvel foi comprado por **R$ 130 mil**: R$ 26 mil de entrada e **R$ 104 mil** financiados." },
+              { titulo: "Dez anos de parcelas", texto: "Em cerca de 10 anos, as parcelas abateram **R$ 35 mil** da dívida. O saldo devedor ficou em **R$ 69 mil**." },
               { titulo: "A venda", texto: "O imóvel foi vendido por **R$ 290 mil** para alguém que financiou." },
-              { titulo: "A quitação", texto: "No dia do pagamento, o banco do comprador mandou **R$ 95 mil** ao banco do vendedor, que deu a dívida por quitada." },
-              { titulo: "A diferença", texto: "Os **R$ 195 mil** restantes foram para a conta do vendedor. E começou um financiamento novo, no nome do comprador." },
+              { titulo: "A quitação", texto: "No dia do pagamento, o banco do comprador mandou **R$ 69 mil** ao banco do vendedor, que deu a dívida por quitada." },
+              { titulo: "A diferença", texto: "Os **R$ 221 mil** restantes foram para a conta do vendedor. E começou um financiamento novo, no nome do comprador." },
             ],
           },
           {
@@ -112,8 +112,8 @@ export const TEXTOS_VENDER: Record<string, Texto> = {
               cabecalho: ["De onde vem", "Quanto", "Para onde vai"],
               linhas: [
                 ["Entrada do comprador", "R$\u00a058\u00a0mil", "Direto para você"],
-                ["Financiamento do comprador (80%)", "R$\u00a0232\u00a0mil", "R$ 95 mil para o seu banco e R$ 137 mil para você"],
-                ["**Total**", "**R$\u00a0290\u00a0mil**", "**R$ 195 mil para você**, dívida quitada"],
+                ["Financiamento do comprador (80%)", "R$\u00a0232\u00a0mil", "R$ 69 mil para o seu banco e R$ 163 mil para você"],
+                ["**Total**", "**R$\u00a0290\u00a0mil**", "**R$ 221 mil para você**, dívida quitada"],
               ],
             },
           },
@@ -130,7 +130,7 @@ export const TEXTOS_VENDER: Record<string, Texto> = {
               { titulo: "Peça o saldo para quitação", texto: "No seu banco, peça o saldo devedor atualizado para quitação. Na Caixa, veja o [atalho do Habitação](#boleto-habitacao)." },
               { titulo: "Defina o preço", texto: "Acima do saldo e dentro do que o banco do comprador vai avaliar. Veja [quanto vale meu imóvel](#quanto-vale)." },
               { titulo: "Crédito e avaliação do comprador", texto: "O banco dele aprova a renda e avalia o imóvel. Os seus documentos estão em [documentos para vender](#documentos-vender)." },
-              { titulo: "Assinatura e registro", texto: "Você, o comprador e os bancos assinam. O contrato vai ao cartório (até 30 dias)." },
+              { titulo: "Assinatura e registro", texto: "Você, o comprador e os bancos assinam. O contrato dá 30 dias para levá-lo ao cartório, que tem até 10 dias depois do protocolo para registrar." },
               { titulo: "Pagamento", texto: "Registrado, o banco do comprador quita o seu saldo e deposita a diferença para você." },
             ],
           },
@@ -139,7 +139,7 @@ export const TEXTOS_VENDER: Record<string, Texto> = {
       {
         titulo: "E o ágio?",
         blocos: [
-          { p: "Antigamente era comum o **ágio**: o comprador pagava ao vendedor o que ele já tinha quitado e passava a pagar as parcelas dele. Hoje o mercado não trabalha assim. A forma correta é a que está acima: **quitação pelo interveniente quitante e financiamento novo no nome de quem compra**, nas taxas e no prazo dele." },
+          { p: "No **ágio**, o comprador paga ao vendedor o que ele já quitou e passa a pagar as parcelas dele. Isso existe, mas **só é seguro com a transferência aprovada pelo banco**, que faz a análise de crédito do comprador como num financiamento novo. O caminho mais comum é o que está acima: **quitação pelo interveniente quitante e financiamento novo no nome de quem compra**, nas taxas e no prazo dele." },
           { aviso: { titulo: "Repassar as parcelas é contrato de gaveta", texto: "Vender sem o banco saber deixa a dívida e o imóvel no seu nome. Se o comprador parar de pagar, o problema é seu. Para fechar o negócio do jeito certo, use um [contrato de compra e venda](#contrato-compra-venda).", tom: "bad" } },
         ],
       },
@@ -152,8 +152,8 @@ export const TEXTOS_VENDER: Record<string, Texto> = {
       { q: "Preciso quitar o financiamento antes de vender?", a: "Não. O financiamento do comprador quita o seu saldo devedor no mesmo processo, e a diferença vai para você. Seu banco entra no contrato como interveniente quitante." },
       { q: "O que é interveniente quitante?", a: "É o banco do vendedor quando ele participa do contrato de financiamento do comprador só para receber o saldo devedor, dar a quitação e liberar a alienação fiduciária na matrícula." },
       { q: "E se o saldo devedor for maior que o preço de venda?", a: "Aí você teria de completar a diferença do próprio bolso para quitar. É raro, porque a dívida cai a cada parcela e o imóvel costuma valorizar, mas faça a conta antes de anunciar." },
-      { q: "Ainda existe venda com ágio?", a: "Na prática, não. O comprador faz um financiamento novo no nome dele, que quita o seu. Repassar as parcelas sem o banco é contrato de gaveta e deixa a dívida no seu nome." },
-      { q: "Quando eu recebo o dinheiro?", a: "Depois do registro do contrato no cartório, que leva até 30 dias da assinatura. O banco do comprador quita o seu saldo e deposita a diferença na sua conta." },
+      { q: "Ainda existe venda com ágio?", a: "Existe, mas só é seguro com a transferência aprovada pelo banco, que analisa o crédito do comprador. O mais comum é o comprador fazer um financiamento novo no nome dele, que quita o seu. Repassar as parcelas sem o banco é contrato de gaveta e deixa a dívida no seu nome." },
+      { q: "Quando eu recebo o dinheiro?", a: "Depois do registro do contrato no cartório. O contrato dá 30 dias para levá-lo ao cartório, que tem até 10 dias depois do protocolo para registrar. Aí o banco do comprador quita o seu saldo e deposita a diferença na sua conta." },
       { q: "O comprador pode usar FGTS?", a: "Pode, se ele cumprir as regras do FGTS: o dinheiro entra na compra como em qualquer outra." },
     ],
   },
@@ -202,7 +202,7 @@ export const TEXTOS_VENDER: Record<string, Texto> = {
         ],
       },
     ],
-    faq: [{ q: "Imóvel de herança pode ser vendido?", a: "Depois do inventário e da partilha registrados na matrícula, sim." },
+    faq: [{ q: "Imóvel de herança pode ser vendido?", a: "Em regra, depois do inventário e da partilha registrados na matrícula. Durante o inventário, só com alvará do juiz." },
       { q: "Quanto tempo valem as certidões?", a: "O banco do comprador costuma pedir certidões recentes, em geral de até 30 dias. Tire perto da data do contrato." },
       { q: "O cônjuge precisa assinar a venda?", a: "Em regra, sim, conforme o regime de bens. Confira na certidão de casamento antes de fechar." },
     ],
@@ -283,7 +283,7 @@ export const TEXTOS_VENDER: Record<string, Texto> = {
           { p: "O banco empresta sobre o que está no papel. Se você construiu, ampliou ou fechou uma área e isso **não está averbado na matrícula** (anotado no cartório), o imóvel real e o registrado não batem. Isso pode baixar o valor considerado ou travar o financiamento do comprador." },
           {
             lista: [
-              "**Construção ou ampliação**: peça o habite-se na prefeitura e averbe no cartório de registro. Em obra nova, o cartório também pede a certidão da obra no INSS.",
+              "**Construção ou ampliação**: peça o habite-se na prefeitura e averbe no cartório de registro. Em obra nova, o cartório também pede a certidão negativa da obra na Receita Federal (CND de obra).",
               "**Reforma sem mudar a área** (pintura, piso, cozinha): em regra, não precisa averbar.",
               "**Casamento, divórcio ou óbito** desde a compra: atualize o estado civil na matrícula, ou o cartório vai pedir antes do registro.",
               "Confira se a área do carnê do IPTU bate com a da matrícula.",
@@ -316,7 +316,7 @@ export const TEXTOS_VENDER: Record<string, Texto> = {
             },
           },
           { p: "Quer saber o valor antes de ter comprador? Contrate uma avaliação particular, de engenheiro ou corretor: ela ajuda a definir o preço, mas o banco faz a dele de qualquer jeito. Veja [quanto vale meu imóvel](#quanto-vale) e como a avaliação mexe no seu preço em [como vender um imóvel pela Caixa](#vender-para-quem-financia)." },
-          { p: "Fonte: página de financiamento de imóveis e Tabela de Tarifas da Caixa (divulgada em 01/10/2026). Os valores mudam: confirme na agência ou com o correspondente." },
+          { p: "Fonte: página de financiamento de imóveis e Tabela de Tarifas da Caixa (divulgada em 01/10/2026). Os valores mudam: confirme na agência ou com o correspondente. O nosso simulador usa uma estimativa mais simples para essa tarifa, não esta tabela." },
         ],
       },
       {
@@ -346,8 +346,8 @@ export const TEXTOS_VENDER: Record<string, Texto> = {
   "imposto-venda": {
     tituloSeo: "Imposto na venda de imóvel: ganho de capital e isenções",
     h1: "Imposto na venda de imóvel: ganho de capital e isenções",
-    descricao: "Imposto na venda de imóvel: quando o ganho de capital paga 15% sobre o lucro, as isenções mais comuns e como calcular antes de vender.",
-    resposta: "Se você vende **por mais do que pagou**, o lucro é [ganho de capital](g:ganho-de-capital) e paga **15% de imposto** — salvo isenções, como **único imóvel vendido por até R$ 440 mil** ou **comprar outro residencial em até 180 dias** com o dinheiro.",
+    descricao: "Imposto na venda de imóvel: quando o ganho de capital paga de 15% a 22,5% sobre o lucro, as isenções mais comuns e como calcular antes de vender.",
+    resposta: "Se você vende **por mais do que pagou**, o lucro é [ganho de capital](g:ganho-de-capital) e paga **de 15% a 22,5% de imposto**, conforme o lucro — salvo isenções, como **único imóvel vendido por até R$ 440 mil** ou **comprar outro residencial em até 180 dias** com o dinheiro (uma vez a cada 5 anos).",
     secoes: [
       {
         titulo: "As isenções em uma imagem",
@@ -355,7 +355,7 @@ export const TEXTOS_VENDER: Record<string, Texto> = {
           {
             figura: {
               id: "isencoes",
-              alt: "Isenções do imposto de ganho de capital na venda de imóvel: único imóvel até R$ 440 mil, compra de outro residencial em 180 dias e imóvel adquirido antes de 1969",
+              alt: "Isenções do imposto de ganho de capital na venda de imóvel: único imóvel até R$ 440 mil, compra de outro residencial em 180 dias e imóvel adquirido até 1969",
               etiqueta: "Imposto na venda de imóvel",
               titulo: "Quando o ganho de capital",
               destaque: "não paga imposto.",
@@ -363,9 +363,9 @@ export const TEXTOS_VENDER: Record<string, Texto> = {
                 tipo: "numeros",
                 itens: [
                   { valor: "R$ 440 mil", rotulo: "único imóvel, sem outra venda em 5 anos", tom: "mark" },
-                  { valor: "180 dias", rotulo: "para comprar outro residencial com o dinheiro" },
-                  { valor: "1969", rotulo: "imóvel comprado antes disso é isento" },
-                  { valor: "15%", rotulo: "sobre o lucro, fora das isenções" },
+                  { valor: "180 dias", rotulo: "para comprar outro residencial, uma vez a cada 5 anos" },
+                  { valor: "1969", rotulo: "imóvel comprado até esse ano é isento" },
+                  { valor: "15% a 22,5%", rotulo: "sobre o lucro, fora das isenções" },
                 ],
               },
               legenda: "Cada isenção tem condições. Confirme a sua com um contador antes de vender.",
@@ -380,8 +380,8 @@ export const TEXTOS_VENDER: Record<string, Texto> = {
           {
             lista: [
               "Único imóvel, vendido por até R$ 440 mil, sem outra venda nos últimos 5 anos.",
-              "Usar o dinheiro para comprar outro imóvel residencial em até 180 dias (pode ser financiado).",
-              "Imóvel comprado antes de 1969.",
+              "Vender um imóvel residencial e usar o dinheiro para comprar outro residencial em até 180 dias (pode ser financiado). Vale uma vez a cada 5 anos.",
+              "Imóvel comprado até 1969.",
             ],
           },
           { p: "Reformas com nota fiscal somam ao custo e reduzem o lucro. O imposto é pago por DARF até o último dia útil do mês seguinte à venda, com o programa de ganho de capital da Receita." },
@@ -510,8 +510,7 @@ export const TEXTOS_VENDER: Record<string, Texto> = {
         ],
       },
     ],
-    faq: [{ q: "Preciso de advogado?", a: "Para negócios de valor alto ou com pendências, sim. Um contrato bem feito custa menos que um problema." },
-      { q: "Preciso de advogado para fazer o contrato?", a: "Não é obrigatório, mas é recomendável numa compra desse tamanho, principalmente se houver sinal alto ou prazos longos." },
+    faq: [{ q: "Preciso de advogado para fazer o contrato?", a: "Não é obrigatório, mas é recomendável numa compra desse tamanho, principalmente se houver sinal alto, prazos longos ou pendências no imóvel. Um contrato bem feito custa menos que um problema." },
       { q: "O sinal é devolvido se o financiamento for negado?", a: "Depende do que o contrato diz. Por isso vale escrever, antes de pagar o sinal, o que acontece se o banco negar." },
     ],
   },

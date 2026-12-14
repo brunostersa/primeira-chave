@@ -11,11 +11,13 @@ export type Estado = { perfil: Perfil; familia: string; imovel: Imovel; etapas: 
 
 /** Primeira versão: só Goiânia. */
 export const CIDADE = "Goiânia";
+/** ITBI de Goiânia: 2%, sem alíquota menor para financiado (LC 344/2021, art. 203; conferido em 14/12/2026). */
+export const ITBI_GOIANIA = 2;
 
 export const ESTADO_VAZIO: Estado = {
   perfil: { ...PERFIL_VAZIO },
   familia: "",
-  imovel: { preco: 0, avaliacao: 0, tipo: "usado", bairro: "", itbiPct: PARAMS.itbi },
+  imovel: { preco: 0, avaliacao: 0, tipo: "usado", bairro: "", itbiPct: ITBI_GOIANIA },
   etapas: {},
 };
 
@@ -126,6 +128,7 @@ export function contaDoPlano(e: Estado): Conta {
   const temImovel = imovel.preco > 0;
   const r = rodarMotor(e);
   if (r.blocked) return { pronta: false, bloqueio: r.blocked, falta: [] };
+  // João é só Goiânia: cartório pela tabela de Goiás.
   const custos = temImovel ? custosDaCompra({ uf: "GO", valor: imovel.preco, financiado: r.P, itbiPct: imovel.itbiPct, primeiroImovelSfh: p.imovel !== "sim" }) : null;
   const fgtsNaEntrada = Math.min(r.fgtsUse, r.entrada);
   return {

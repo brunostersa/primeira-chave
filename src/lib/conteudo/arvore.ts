@@ -1,4 +1,5 @@
 import type { NomeCena } from "@/components/brand/ilustracoes";
+import { REGRA_COTA } from "./regras";
 
 /**
  * A árvore de conteúdo da Primeira Chave: fonte única de todas as páginas.
@@ -65,7 +66,7 @@ const no = (d: Def): No => ({ liga: [], glossario: [], termos: [], prioridade: 2
 const GLOSSARIO: [id: string, termo: string, resumo: string][] = [
   ["avaliacao", "Avaliação do imóvel", "O valor que o engenheiro do banco dá ao imóvel. É sobre ele que o banco empresta."],
   ["entrada", "Entrada", "A parte do preço que o banco não financia e sai do seu bolso ou do FGTS."],
-  ["cota-de-financiamento", "Cota de financiamento", "Quanto do imóvel o banco empresta: até 80% da avaliação, sem passar do preço."],
+  ["cota-de-financiamento", "Cota de financiamento", `Quanto do imóvel o banco empresta. ${REGRA_COTA}`],
   ["renda-bruta", "Renda bruta", "O que você ganha antes dos descontos. É ela que o banco usa."],
   ["comprometimento-de-renda", "Comprometimento de renda", "A fatia da renda que a parcela pode ocupar: em geral, 30%."],
   ["itbi", "ITBI", "O imposto da prefeitura sobre a compra. Varia por cidade, perto de 2% a 3%."],
@@ -82,7 +83,7 @@ const GLOSSARIO: [id: string, termo: string, resumo: string][] = [
   ["escritura", "Escritura", "O documento do negócio. No financiamento, o próprio contrato do banco faz esse papel."],
   ["registro", "Registro", "Quando o contrato entra na matrícula. Só aí o vendedor recebe."],
   ["score", "Score", "A nota de crédito do seu CPF, que pesa na aprovação."],
-  ["carta-de-credito", "Carta de crédito", "A aprovação do banco antes de escolher o imóvel."],
+  ["carta-de-credito", "Carta de crédito", "A análise de crédito do banco antes de escolher o imóvel: diz quanto você pode pegar. Ainda não é o financiamento aprovado, que depende da avaliação do imóvel e dos documentos."],
   ["laudo", "Laudo de avaliação", "O documento com o valor da avaliação do engenheiro."],
   ["ganho-de-capital", "Ganho de capital", "O lucro na venda do imóvel, sobre o qual pode haver imposto."],
   ["leilao", "Leilão de imóvel", "Venda pública de imóveis retomados, muitas vezes abaixo do mercado."],
@@ -147,7 +148,7 @@ export const ARVORE: No[] = [
   no({ id: "reforma-leilao", status: "publicado", slug: "/imovel-de-leilao-vale-a-pena/", titulo: "Imóvel de leilão vale a pena? A conta da reforma", resumo: "Preço, reforma e avaliação: quando a conta fecha.", tipo: "guia", hub: "leilao", etapa: "escolher", ilustracao: "juntar-entrada", prioridade: 2, glossario: ["avaliacao", "leilao"], liga: ["sem-entrada-casa", "como-comprar-leilao", "quanto-vale"] }),
 
   // ——— vender
-  no({ id: "vender-para-quem-financia", status: "publicado", slug: "/vender-imovel-pela-caixa/", titulo: "Como vender um imóvel pela Caixa", resumo: "Seu comprador financia: a avaliação do banco dele, os documentos e quando você recebe.", tipo: "guia", hub: "vender", etapa: "vender", ilustracao: "vender", prioridade: 2, glossario: ["avaliacao", "laudo", "cota-de-financiamento"], liga: ["avaliacao-do-imovel", "quanto-vale", "documentos-vender"] }),
+  no({ id: "vender-para-quem-financia", status: "publicado", slug: "/vender-imovel-pela-caixa/", titulo: "Como vender para quem vai financiar pela Caixa", resumo: "Seu comprador financia: a avaliação do banco dele, os documentos e quando você recebe.", tipo: "guia", hub: "vender", etapa: "vender", ilustracao: "vender", prioridade: 2, glossario: ["avaliacao", "laudo", "cota-de-financiamento"], liga: ["avaliacao-do-imovel", "quanto-vale", "documentos-vender"] }),
   no({ id: "vender-financiado", status: "publicado", slug: "/vender-imovel-financiado/", titulo: "Como vender um imóvel financiado", resumo: "Quitar, transferir ou vender com a dívida: o caminho de cada um.", tipo: "guia", hub: "vender", etapa: "vender", ilustracao: "vender", prioridade: 3, termos: [["como vender imovel financiado", 260], ["vender imovel financiado caixa", 20]], glossario: ["alienacao-fiduciaria"], liga: ["boleto-habitacao", "vender-para-quem-financia", "imposto-venda", "contrato-compra-venda"] }),
   no({ id: "preparar-para-vender", status: "publicado", slug: "/como-preparar-imovel-para-vender/", titulo: "Como preparar o imóvel para vender", resumo: "Reforma que se paga, dívidas em dia, matrícula certa e a hora da avaliação do banco.", tipo: "guia", hub: "vender", etapa: "vender", ilustracao: "casa", prioridade: 2, termos: [["preparar imovel para vender", 0], ["vender imovel com iptu atrasado", 0], ["vender imovel com divida de iptu", 0]], glossario: ["avaliacao", "laudo", "matricula", "onus"], liga: ["vender-para-quem-financia", "quanto-vale", "documentos-vender", "vender-financiado", "reforma-leilao"] }),
   no({ id: "documentos-vender", status: "publicado", slug: "/documentos-para-vender-imovel/", titulo: "Documentos para vender um imóvel", resumo: "O que o comprador e o banco dele vão pedir.", tipo: "guia", hub: "vender", etapa: "vender", ilustracao: "documentos", prioridade: 3, termos: [["documentos para vender um imovel", 70]], glossario: ["matricula", "onus"], liga: ["certidao-matricula", "documentos-financiamento", "contrato-compra-venda", "preparar-para-vender"] }),
@@ -168,7 +169,7 @@ export const ARVORE: No[] = [
   no({ id: "modelo-recibo-de-sinal", status: "publicado", slug: "/modelos-de-contrato/recibo-de-sinal/", titulo: "Recibo de sinal de imóvel", resumo: "O sinal por escrito, com o que acontece se o banco negar ou alguém desistir.", tipo: "modelo", hub: "modelos", etapa: null, ilustracao: "assinatura", prioridade: 2, glossario: ["avaliacao"], liga: ["modelo-compra-venda-financiada", "modelo-compra-venda-a-vista", "contrato-compra-venda"] }),
   no({ id: "modelo-contrato-de-aluguel", status: "publicado", slug: "/modelos-de-contrato/contrato-de-aluguel/", titulo: "Contrato de aluguel residencial", resumo: "Prazo, reajuste, garantia, vistoria e multa pela Lei do Inquilinato.", tipo: "modelo", hub: "modelos", etapa: null, ilustracao: "casa", prioridade: 2, liga: ["alugar-ou-financiar", "modelos-de-contrato", "modelo-termo-entrega-chaves"] }),
   no({ id: "modelo-distrato", status: "publicado", slug: "/modelos-de-contrato/distrato/", titulo: "Distrato de compra e venda de imóvel", resumo: "Para desfazer o negócio de comum acordo: devolução, chaves e quitação.", tipo: "modelo", hub: "modelos", etapa: null, ilustracao: "negado", prioridade: 3, glossario: ["matricula", "registro"], liga: ["financiamento-negado", "modelo-compra-venda-financiada", "contrato-compra-venda"] }),
-  no({ id: "modelo-declaracao-primeiro-imovel", status: "publicado", slug: "/modelos-de-contrato/declaracao-de-primeiro-imovel/", titulo: "Declaração de primeiro imóvel", resumo: "Para pedir ao cartório o desconto de 50% do primeiro imóvel financiado.", tipo: "modelo", hub: "modelos", etapa: null, ilustracao: "assinatura", prioridade: 3, glossario: ["registro"], liga: ["primeiro-imovel-desconto", "registro-do-imovel", "custos-compra"] }),
+  no({ id: "modelo-declaracao-primeiro-imovel", status: "publicado", slug: "/modelos-de-contrato/declaracao-de-primeiro-imovel/", titulo: "Declaração de primeiro imóvel", resumo: "Para pedir ao cartório 50% de desconto nos emolumentos, na 1ª compra residencial financiada pelo SFH.", tipo: "modelo", hub: "modelos", etapa: null, ilustracao: "assinatura", prioridade: 3, glossario: ["registro"], liga: ["primeiro-imovel-desconto", "registro-do-imovel", "custos-compra"] }),
   no({ id: "modelo-termo-entrega-chaves", status: "publicado", slug: "/modelos-de-contrato/termo-de-entrega-de-chaves/", titulo: "Termo de entrega de chaves e vistoria", resumo: "No dia das chaves, na venda ou no aluguel: estado de cada cômodo, medidores e o que fica.", tipo: "modelo", hub: "modelos", etapa: null, ilustracao: "a-chave", prioridade: 2, liga: ["modelo-contrato-de-aluguel", "modelo-compra-venda-financiada", "registro-do-imovel"] }),
 
   // ——— local

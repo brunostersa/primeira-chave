@@ -1,3 +1,4 @@
+import { REGRAS_MES_CURTO, REGRA_DESPESAS_NO_FINANCIAMENTO } from "@/lib/conteudo/regras";
 import type { Metadata } from "next";
 import { Aviso, Guia, LinkNo, Secao, Termo, type Pergunta } from "@/components/conteudo/Guia";
 import { calcular, PERFIL_VAZIO, rendaMinimaPara, type Resultado } from "@/lib/financiamento/engine";
@@ -13,7 +14,7 @@ const n = no(ID);
 
 export const metadata: Metadata = metadadosPagina({
   titulo: "Dá pra financiar casa sem entrada? A regra da avaliação",
-  descricao: "Dá pra financiar casa sem entrada quando o banco avalia o imóvel 25% acima do preço. Veja a conta com números da Caixa, os cuidados e o passo a passo.",
+  descricao: "Dá pra financiar casa sem entrada? Às vezes, quando a avaliação do banco fica bem acima do preço e a renda aguenta. Veja a conta com as regras da Caixa, os cuidados e o passo a passo.",
   slug: n.slug,
   capa: capaDe(ID),
 });
@@ -26,15 +27,17 @@ const perfil = { ...PERFIL_VAZIO, quem: "sozinho" as const, idade: 31, renda, di
 const comum = calcular({ ...perfil, avaliou: true, avalReal: PRECO }) as Resultado;
 const segredo = calcular({ ...perfil, avaliou: true, avalReal: PRECO / (PARAMS.mcmvLtv / 100) }) as Resultado;
 const custosPct = PARAMS.itbi + PARAMS.cartorio + PARAMS.avaliacao;
+/** Quanto acima do preço a avaliação precisa ficar para zerar a entrada (25% com cota de 80%). */
+const acima = Math.round(10000 / PARAMS.mcmvLtv) - 100;
 
 const FAQ: Pergunta[] = [
   {
     q: "Dá pra financiar 100% do imóvel?",
-    a: "Do preço, sim, quando a avaliação do banco fica 25% ou mais acima dele: o banco empresta até 80% da avaliação, e 80% de uma avaliação 25% maior é o preço inteiro. Os custos de ITBI e cartório continuam por sua conta.",
+    a: `Do preço, pode ser, quando a avaliação do banco fica ${acima}% ou mais acima dele e a sua renda aguenta a parcela. Na Caixa, pela prática de ${REGRAS_MES_CURTO}, o banco empresta até ${PARAMS.mcmvLtv}% da avaliação, sem passar do preço. ITBI e cartório continuam por sua conta. Confirme com o banco: as regras podem mudar.`,
   },
   {
     q: "O FGTS pode pagar o ITBI e o cartório?",
-    a: "Não. Na compra, o FGTS só entra na entrada. ITBI e cartório saem do seu bolso; o cartório, em alguns casos, pode entrar no financiamento — pergunte no banco.",
+    a: `Não. Na compra, o FGTS só paga parte do preço do imóvel. ITBI e cartório saem do seu bolso. ${REGRA_DESPESAS_NO_FINANCIAMENTO}`,
   },
   {
     q: "Vale para apartamento?",
@@ -42,7 +45,7 @@ const FAQ: Pergunta[] = [
   },
   {
     q: "Vale para imóvel de leilão da Caixa?",
-    a: "Não do mesmo jeito. Para imóveis retomados pela Caixa, a regra usa o menor valor entre venda e avaliação, então a avaliação acima do preço não aumenta o empréstimo.",
+    a: "Não do mesmo jeito. Para imóveis retomados pela Caixa, a regra usa o menor valor entre venda e avaliação (IN MCID 48, art. 34), então a avaliação acima do preço não aumenta o empréstimo.",
   },
   {
     q: "Posso combinar com o vendedor um preço maior no contrato?",
@@ -55,18 +58,18 @@ export default function Page() {
     <Guia
       id={ID}
       faq={FAQ}
-      indice={["A conta, com números da Caixa", "Por que funciona", "Quando isso acontece na vida real", "Os 4 cuidados", "O passo a passo"]}
+      indice={["A conta, com as regras da Caixa", "Por que funciona", "Quando isso acontece na vida real", "Os 4 cuidados", "O passo a passo"]}
       resposta={
         <>
-          Dá, em um caso: quando o <b>banco avalia o imóvel 25% ou mais acima do preço</b>. Ele empresta até {PARAMS.mcmvLtv}% da{" "}
-          <Termo id="avaliacao">avaliação</Termo>, sem passar do preço, e aí financia o preço inteiro. Você ainda paga ITBI e cartório (perto de {custosPct}%
-          do imóvel).
+          Pode dar, em um caso: quando o <b>banco avalia o imóvel {acima}% ou mais acima do preço</b> e a sua renda aguenta a parcela. Na Caixa, pela prática de{" "}
+          {REGRAS_MES_CURTO}, ele empresta até {PARAMS.mcmvLtv}% da <Termo id="avaliacao">avaliação</Termo>, sem passar do preço, e aí pode financiar o preço inteiro. Você
+          ainda paga ITBI, cartório e avaliação (perto de {custosPct}% do imóvel, estimativa). Confirme com o banco: as regras podem mudar.
         </>
       }
     >
-      <Secao titulo="A conta, com números da Caixa">
+      <Secao titulo="A conta, com as regras da Caixa">
         <p>
-          Imagine uma casa de <b>{brl(PRECO)}</b> e uma pessoa de 31 anos com renda de <b>{brl(renda)}</b> por mês, o que a Caixa pede para emprestar os {brl(PRECO)} inteiros. Veja o que
+          Imagine uma casa de <b>{brl(PRECO)}</b> e uma pessoa de 31 anos com renda de <b>{brl(renda)}</b> por mês, a renda que, pelas regras da Caixa, a parcela pede para emprestar os {brl(PRECO)} inteiros (estimativa). Veja o que
           muda só com a avaliação:
         </p>
         <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
@@ -75,15 +78,15 @@ export default function Page() {
               <tr>
                 <th className="p-3 font-normal" />
                 <th className="p-3 font-normal">Avaliação = preço</th>
-                <th className="bg-mark-soft p-3 font-semibold text-ink">Avaliação 25% acima</th>
+                <th className="bg-mark-soft p-3 font-semibold text-ink">Avaliação {acima}% acima</th>
               </tr>
             </thead>
             <tbody>
               {[
-                ["O banco avaliou em", brl(comum.base), brl(segredo.base)],
-                ["O banco empresta", brl(comum.P), brl(segredo.P)],
+                ["Se o banco avaliar em", brl(comum.base), brl(segredo.base)],
+                ["O banco pode emprestar", brl(comum.P), brl(segredo.P)],
                 ["Sua entrada", brl(comum.entrada), segredo.entrada < 1 ? "R$ 0" : brl(segredo.entrada)],
-                ["ITBI, cartório e taxas", brl(comum.custos), brl(segredo.custos)],
+                ["ITBI, cartório e avaliação (estimativa)", brl(comum.custos), brl(segredo.custos)],
                 ["Total que sai do seu bolso", brl(comum.entrada + comum.custos), brl(segredo.entrada + segredo.custos)],
                 ["1ª parcela (Price)", brl(comum.price.first.pg), brl(segredo.price.first.pg)],
               ].map(([k, a, b]) => (
@@ -106,12 +109,13 @@ export default function Page() {
       <Secao titulo="Por que funciona">
         <p>
           O banco não empresta sobre o preço que você combinou. Ele empresta sobre a <Termo id="avaliacao">avaliação</Termo> que o engenheiro dele faz do imóvel: a{" "}
-          <Termo id="cota-de-financiamento">cota de financiamento</Termo> é de até {PARAMS.mcmvLtv}% desse valor. É o que diz a Resolução 4.676 do Conselho Monetário
-          Nacional, que regula o crédito imobiliário.
+          <Termo id="cota-de-financiamento">cota de financiamento</Termo> é de até {PARAMS.mcmvLtv}% desse valor. A Resolução 4.676 do Conselho Monetário Nacional, que
+          regula o crédito imobiliário, calcula a cota sobre a avaliação.
         </p>
         <p>
-          Na prática, os bancos também limitam o empréstimo ao preço de venda: ninguém financia mais do que você vai pagar. Então, quando a avaliação passa de{" "}
-          <b>preço ÷ 0,8</b> (ou seja, 25% acima), o empréstimo bate no preço e a entrada some.
+          Na prática, a Caixa também limita o empréstimo ao preço de venda: ninguém financia mais do que você vai pagar. Então, quando a avaliação passa de{" "}
+          <b>preço ÷ {PARAMS.mcmvLtv / 100}</b> (ou seja, {acima}% acima), o empréstimo bate no preço e a entrada some. É a prática de {REGRAS_MES_CURTO}; outros bancos podem usar
+          o menor valor entre preço e avaliação.
         </p>
         <FiguraPagina figura={figuraPropria(ID, "regra-dos-125")} pagina={ID} />
         <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">

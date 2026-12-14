@@ -1,21 +1,24 @@
 import type { Texto } from "../tipos";
+import { REGRAS_MES_CURTO } from "../regras";
+import { PARAMS } from "../../financiamento/params";
 
 export const TEXTOS_LEILAO: Record<string, Texto> = {
   "imoveis-caixa": {
     tituloSeo: "Imóveis da Caixa à venda: como funciona a compra",
-    descricao: "Como funcionam os imóveis à venda pela Caixa: venda direta, licitação e leilão, quem pode comprar, FGTS, financiamento e cuidados.",
-    resposta: "A Caixa vende imóveis retomados de três jeitos: **venda direta online**, **licitação** e **[leilão](g:leilao)**. O anúncio de cada imóvel diz se aceita **FGTS** e **financiamento**, se está **ocupado** e quem paga as dívidas.",
+    descricao: "Como funcionam os imóveis à venda pela Caixa: venda direta, Venda Online, licitação e leilão, quem pode comprar, FGTS, financiamento e cuidados.",
+    resposta: "A Caixa vende imóveis retomados de quatro jeitos: **venda direta online**, **Venda Online** (uma disputa com data para acabar), **licitação** e **[leilão](g:leilao)**. O anúncio de cada imóvel diz se aceita **FGTS** e **financiamento**, se está **ocupado** e quem paga as dívidas.",
     secoes: [
       {
-        titulo: "As três modalidades",
+        titulo: "As quatro modalidades",
         blocos: [
           {
             tabela: {
               cabecalho: ["Modalidade", "Como funciona"],
               linhas: [
-                ["Venda direta online", "Preço fixo; quem envia a proposta primeiro leva."],
-                ["Licitação aberta", "Propostas em prazo definido; vence a maior."],
-                ["Leilão", "Lances ao vivo ou online, com leiloeiro; pode ter comissão."],
+                ["Venda direta online", "Preço fixo; quem envia a proposta primeiro leva. Sem comissão de leiloeiro."],
+                ["Venda Online", "Disputa pela internet com data de encerramento; vence a maior proposta até lá."],
+                ["Licitação aberta", "Propostas em prazo definido; vence a maior. Comissão de 5% do leiloeiro."],
+                ["Leilão", "Lances ao vivo ou online, com leiloeiro; comissão de 5% do leiloeiro."],
               ],
             },
           },
@@ -28,7 +31,7 @@ export const TEXTOS_LEILAO: Record<string, Texto> = {
             lista: [
               "Se aceita [FGTS](g:fgts) e financiamento.",
               "Se está **ocupado**: a desocupação pode ficar por sua conta.",
-              "Quem paga IPTU e condomínio atrasados (o edital diz).",
+              "Quem paga IPTU e condomínio atrasados: no leilão, ficam com o comprador; nas outras modalidades, veja o edital.",
               "A [matrícula](#certidao-matricula) e os [ônus](g:onus).",
             ],
           },
@@ -36,33 +39,34 @@ export const TEXTOS_LEILAO: Record<string, Texto> = {
         ],
       },
       {
-        titulo: "Venda direta, licitação ou leilão: qual escolher",
+        titulo: "Venda direta, Venda Online, licitação ou leilão: qual escolher",
         blocos: [
           {
             figura: {
               id: "tres-modalidades",
-              alt: "As três modalidades de venda dos imóveis da Caixa: venda direta online com preço fixo, licitação aberta com propostas e leilão com lances",
+              alt: "As quatro modalidades de venda dos imóveis da Caixa: venda direta com preço fixo, Venda Online com data de encerramento, licitação com propostas e leilão com lances",
               etiqueta: "Imóveis da Caixa à venda",
-              titulo: "Três jeitos",
+              titulo: "Quatro jeitos",
               destaque: "de comprar da Caixa.",
               esquema: {
                 tipo: "comparar",
                 colunas: [
-                  { titulo: "Venda direta", tom: "mark", itens: ["Preço fixo", "Quem propõe primeiro leva", "Sem disputa de lance"] },
-                  { titulo: "Licitação", tom: "planta", itens: ["Propostas num prazo", "Vence a maior", "Data de abertura no edital"] },
-                  { titulo: "Leilão", tom: "ink", itens: ["Lances com leiloeiro", "Pode ter comissão", "Data e hora marcadas"] },
+                  { titulo: "Venda direta", tom: "mark", itens: ["Preço fixo", "Quem propõe primeiro leva", "Sem comissão"] },
+                  { titulo: "Venda Online", tom: "planta", itens: ["Disputa pela internet", "Vence a maior proposta", "Data de encerramento"] },
+                  { titulo: "Licitação", tom: "planta", itens: ["Propostas num prazo", "Vence a maior", "5% de comissão"] },
+                  { titulo: "Leilão", tom: "ink", itens: ["Lances com leiloeiro", "5% de comissão", "Data e hora marcadas"] },
                 ],
               },
             },
           },
-          { p: "Na **venda direta**, o preço já está posto: vale ser rápido, mas sem pular a leitura da [matrícula](#certidao-matricula). Na **licitação** e no **[leilão](#leilao-caixa)**, você disputa: defina o teto antes, com a [conta da reforma](#reforma-leilao)." },
+          { p: "Na **venda direta**, o preço já está posto: vale ser rápido, mas sem pular a leitura da [matrícula](#certidao-matricula). Na **Venda Online**, na **licitação** e no **[leilão](#leilao-caixa)**, você disputa: defina o teto antes, com a [conta da reforma](#reforma-leilao)." },
         ],
       },
       {
         titulo: "O desconto é sobre o quê?",
         blocos: [
           { p: "O anúncio mostra o **desconto sobre o valor de avaliação da Caixa**. Essa avaliação pode estar desatualizada ou não refletir o estado real do imóvel, principalmente se ele estiver ocupado. Compare com o preço de imóveis parecidos na região e com o [preço do m²](#quanto-minha-renda-compra) antes de decidir." },
-          { aviso: { titulo: "Financiamento sobre o menor valor", texto: "Quando o imóvel aceita financiamento, a Caixa empresta sobre o **menor** entre o preço e a avaliação. A regra da avaliação acima do preço não zera a entrada aqui. Veja [financiar imóvel de leilão](#financiar-leilao).", tom: "mark" } },
+          { aviso: { titulo: "Financiamento sobre o menor valor", texto: "Quando o imóvel aceita financiamento, a Caixa empresta sobre o **menor** entre o preço e a avaliação, como manda a regra para imóveis retomados (Instrução Normativa 48 do Ministério das Cidades, art. 34, § 3º). A regra da avaliação acima do preço não zera a entrada aqui. Veja [financiar imóvel de leilão](#financiar-leilao).", tom: "mark" } },
         ],
       },
     ],
@@ -123,14 +127,14 @@ export const TEXTOS_LEILAO: Record<string, Texto> = {
     ],
     faq: [{ q: "Posso desistir depois do lance?", a: "Desistir costuma gerar multa e perda de valores, conforme o edital. Decida antes." },
       { q: "Dá para financiar imóvel de leilão?", a: "Em parte dos leilões, sim, conforme o edital. Veja as regras em financiar imóvel de leilão." },
-      { q: "Quem paga a comissão do leiloeiro?", a: "Quem arremata, quando o edital prevê. Some ao teto do lance." },
+      { q: "Quem paga a comissão do leiloeiro?", a: "Quem arremata. Nos imóveis da Caixa, a comissão é de 5% no leilão e na licitação aberta; na venda direta não há. Em outros leilões, veja o edital. Some ao teto do lance." },
     ],
   },
 
   "financiar-leilao": {
     tituloSeo: "Dá pra financiar imóvel de leilão da Caixa?",
     descricao: "Quando dá para financiar imóvel de leilão ou venda direta da Caixa, como entra a avaliação e por que a regra é diferente da compra comum.",
-    resposta: "**Dá, quando o anúncio diz que aceita financiamento.** Mas, para imóveis retomados, a regra usa o **menor valor entre o preço e a [avaliação](g:avaliacao)** — então, diferente da compra comum, avaliação acima do preço **não** reduz a entrada.",
+    resposta: "**Dá, quando o anúncio diz que aceita financiamento.** Mas, para imóveis retomados, a regra (Instrução Normativa 48 do Ministério das Cidades, art. 34, § 3º) usa o **menor valor entre o preço e a [avaliação](g:avaliacao)** — então, diferente da compra comum, avaliação acima do preço **não** reduz a entrada.",
     secoes: [
       {
         titulo: "A diferença em uma imagem",
@@ -156,7 +160,7 @@ export const TEXTOS_LEILAO: Record<string, Texto> = {
       {
         titulo: "A regra que muda",
         blocos: [
-          { p: "Numa compra comum, o banco empresta até 80% da avaliação, limitado ao preço: avaliação alta pode zerar a entrada ([veja como](#sem-entrada-casa)). Nos imóveis retomados pela própria Caixa, a norma do programa usa o menor dos valores entre venda e avaliação." },
+          { p: `Numa compra comum, na Caixa, pela prática de ${REGRAS_MES_CURTO}, o banco empresta até ${PARAMS.mcmvLtv}% da avaliação, limitado ao preço: avaliação alta pode reduzir ou zerar a entrada ([veja como](#sem-entrada-casa)); confirme com o banco. Nos imóveis retomados pela própria Caixa, a regra (Instrução Normativa 48 do Ministério das Cidades, art. 34, § 3º) usa o menor valor entre o preço e a avaliação.` },
           {
             tabela: {
               cabecalho: ["Imóvel de leilão por R$ 150 mil, avaliado em R$ 220 mil", "Compra comum", "Retomado da Caixa"],

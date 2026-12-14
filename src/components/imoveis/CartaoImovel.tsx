@@ -12,7 +12,7 @@ export function CartaoImovel({ id }: { id: string }) {
       <Image src={i.fotos[0].arquivo} alt={i.fotos[0].legenda} width={600} height={400} className="aspect-[3/2] w-full rounded-lg object-cover" />
       <div className="flex flex-col gap-2 px-1 pb-1">
         <Badge tone={seloAprovado(i) ? "ok" : "warn"} className="self-start">
-          {seloAprovado(i) ? "João aprova" : "Selo em análise"}
+          {seloAprovado(i) ? "Conferido pelo João" : "Selo em análise"}
         </Badge>
         <b className="text-lg leading-snug group-hover:underline">{i.titulo}</b>
         <span className="text-sm text-ink-2">

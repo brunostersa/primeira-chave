@@ -122,8 +122,8 @@ export default function SobrePage() {
           <Secao titulo="Como trabalhamos com os números">
             <ul className="ml-5 flex list-disc flex-col gap-2">
               <li>
-                <b>Regras conferidas na fonte.</b> Faixas, juros, prazos e limites saem das normas e do simulador da Caixa, e viram testes automáticos: se a regra
-                muda, o site acusa.
+                <b>Regras conferidas na fonte.</b> Faixas, juros, prazos e limites saem das normas públicas e do simulador da Caixa, com a data de cada conferência.
+                Conferimos de novo todo mês, e os testes automáticos avisam quando um número sai do que foi conferido.
               </li>
               <li>
                 <b>Fonte e data em cada número.</b> Preço de anúncio é chamado de anúncio; preço pago é chamado de pago. Nunca misturamos os dois.

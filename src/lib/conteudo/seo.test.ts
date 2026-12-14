@@ -56,8 +56,11 @@ describe("SEO on-page", () => {
   });
 
   it("palavra-chave principal no título, no H1, na descrição e na abertura", () => {
+    // Simulador: "Caixa Habitação" saiu do título por decisão de amparo (docs/revisao-amparo-terceiros-2026-12.md,
+    // seção 6); a busca principal fica no slug. Aqui vale o termo "simulador de financiamento".
+    const kwDe = (n: No) => (n.id === "simulador" ? "simulador de financiamento" : n.termos[0][0]);
     for (const p of todas.filter((x) => x.n.termos.length)) {
-      const kw = p.n.termos[0][0];
+      const kw = kwDe(p.n);
       expect(contem(p.titulo, kw), `${p.n.id}: título sem "${kw}"`).toBe(true);
       expect(contem(p.h1, kw), `${p.n.id}: H1 sem "${kw}"`).toBe(true);
       expect(contem(p.descricao, kw), `${p.n.id}: descrição sem "${kw}"`).toBe(true);

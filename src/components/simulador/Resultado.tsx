@@ -24,6 +24,7 @@ import {
   type SemEntrada,
 } from "@/lib/financiamento/engine";
 import { PARAMS } from "@/lib/financiamento/params";
+import { REGRAS_MES_CURTO, REGRA_DESPESAS_NO_FINANCIAMENTO } from "@/lib/conteudo/regras";
 import { brl, pct } from "@/lib/format";
 import { Deslizador } from "./campos";
 import { Ajustar, irParaAjuste } from "./Ajustar";
@@ -187,8 +188,8 @@ export function Resultado({ perfil, exemplo, mudar, onRefazer }: Props) {
       {!exemplo && <ConvidarAoVer origem="simulador:resultado" tipo="simulador" fase={faseDoSimulador(perfil)} perfil={perfilDoSimulador(perfil)} />}
 
       <p className="text-sm text-muted">
-        Simulação educativa, não é aprovação de crédito. Não inclui a correção pela TR. Usa as regras da Caixa e médias de mercado (referência {"out/2026"}), que podem mudar a qualquer momento, e não
-        substitui a análise do banco, que considera seu histórico, os documentos e a avaliação do imóvel. Seguros e taxas são estimados.
+        Simulação educativa, não é aprovação de crédito. Não inclui a correção pela TR. Usa as regras públicas da Caixa e do MCMV e médias de mercado (referência {REGRAS_MES_CURTO}), que podem mudar a qualquer momento, e não
+        substitui a análise do banco, que considera seu histórico, os documentos e a avaliação do imóvel. Seguros e taxas são estimados. A Primeira Chave não é a Caixa, banco, correspondente nem órgão do governo.
       </p>
       <Relatar contexto="simulador:resultado" />
       </div>
@@ -206,7 +207,7 @@ function resposta(r: R, z: SemEntrada | null, quitando = false): { titulo: React
           <>
             {" "}
             <a href="#segredo" className="font-semibold text-ink underline underline-offset-4">
-              Mas existe um caminho sem entrada ↓
+              Veja quando dá pra comprar sem entrada ↓
             </a>
           </>
         )}
@@ -215,7 +216,7 @@ function resposta(r: R, z: SemEntrada | null, quitando = false): { titulo: React
     if (r.gap === 0)
       return {
         titulo: <>Você {quitando ? "pode" : "já pode"} buscar imóveis de até <mark>{brl(r.Vbank!)}</mark>.</>,
-        sub: <>O banco empresta <strong>{brl(r.P)}</strong>. O que você já tem cobre o resto{r.sobra > 1000 && <>, e ainda sobram <strong>{brl(r.sobra)}</strong></>}.{extra}</>,
+        sub: <>Pelas regras de {REGRAS_MES_CURTO}, o banco pode emprestar <strong>{brl(r.P)}</strong>. O que você já tem cobre o resto{r.sobra > 1000 && <>, e ainda sobram <strong>{brl(r.sobra)}</strong></>}.{extra}</>,
       };
     if ((r.Vbolso ?? 0) < 20000)
       return {
@@ -230,20 +231,20 @@ function resposta(r: R, z: SemEntrada | null, quitando = false): { titulo: React
   const notas = (
     <>
       {r.extraAval > 0 && <> A avaliação abaixo do preço pesa <strong>{brl(r.extraAval)}</strong> nessa conta.</>}
-      {ganhoDaAvaliacao(r) >= 1 && r.entrada >= 1 && <> Como o banco avaliou acima do preço, ele empresta mais e sua entrada cai <strong>{brl(ganhoDaAvaliacao(r))}</strong>.</>}
+      {ganhoDaAvaliacao(r) >= 1 && r.entrada >= 1 && <> Se o banco avaliar acima do preço, como você informou, ele pode emprestar mais e sua entrada cai <strong>{brl(ganhoDaAvaliacao(r))}</strong>.</>}
       {r.saiuMcmv && <> Como o preço passa do limite do Minha Casa Minha Vida, a conta vai pela linha de mercado, com juros maiores.</>}
     </>
   );
   if (r.entrada < 1)
     return {
-      titulo: <>Esse imóvel de {brl(r.V)} <mark>sai sem entrada</mark>.</>,
-      sub: <>O banco avaliou acima do preço e empresta o valor inteiro, <strong>{brl(r.P)}</strong>. {r.gap === 0 ? "Os custos de ITBI e cartório você já cobre com o que tem." : <>Só faltam <strong>{brl(r.gap)}</strong> pros custos de ITBI e cartório.</>}{notas}</>,
+      titulo: <>Esse imóvel de {brl(r.V)} <mark>pode sair sem entrada</mark>.</>,
+      sub: <>Com a avaliação que você informou, o banco pode emprestar o valor inteiro, <strong>{brl(r.P)}</strong>, se a análise de crédito aprovar. {r.gap === 0 ? "Os custos de ITBI e cartório você já cobre com o que tem." : <>Só faltam <strong>{brl(r.gap)}</strong> pros custos de ITBI e cartório.</>}{notas}</>,
     };
   if (r.gap === 0)
-    return { titulo: <>Esse imóvel de {brl(r.V)} <mark>cabe no seu bolso</mark>.</>, sub: <>O banco empresta <strong>{brl(r.P)}</strong> e você cobre o resto com o que já tem.{notas}</> };
+    return { titulo: <>Esse imóvel de {brl(r.V)} <mark>cabe no seu bolso</mark>.</>, sub: <>O banco pode emprestar <strong>{brl(r.P)}</strong> e você cobre o resto com o que já tem.{notas}</> };
   return {
     titulo: <>Pra esse imóvel de {brl(r.V)}, <mark>faltam {brl(r.gap)}</mark>.</>,
-    sub: <>O banco empresta <strong>{brl(r.P)}</strong>. Entrada e custos somam <strong>{brl(r.entrada + r.custos)}</strong>{r.fgtsNaEntrada > 0 && <>, e seu FGTS cobre {brl(r.fgtsNaEntrada)} disso</>}.{notas}</>,
+    sub: <>O banco pode emprestar <strong>{brl(r.P)}</strong>. Entrada e custos somam <strong>{brl(r.entrada + r.custos)}</strong>{r.fgtsNaEntrada > 0 && <>, e seu FGTS cobre {brl(r.fgtsNaEntrada)} disso</>}.{notas}</>,
   };
 }
 
@@ -337,14 +338,14 @@ function Segredo({ z, r, poup }: { z: SemEntrada; r: R; poup: number }) {
     <Card variant="mark" id="segredo" className="flex scroll-mt-24 flex-col gap-5">
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <p className="font-mono text-xs uppercase tracking-[0.07em]">O segredo que pouca gente conta</p>
-          <h2 className="font-display text-[clamp(28px,4vw,40px)] font-semibold leading-none">Dá pra comprar sem entrada.</h2>
+          <p className="font-mono text-xs uppercase tracking-[0.07em]">O que pouca gente sabe</p>
+          <h2 className="font-display text-[clamp(28px,4vw,40px)] font-semibold leading-none">Às vezes dá pra comprar sem entrada.</h2>
         </div>
         <JoaoDeBarro pose="chave" className="hidden w-28 shrink-0 sm:block" />
       </div>
       <p>
-        O banco empresta {Math.round(z.ltv * 100)}% do valor que <b>ele avaliar</b>, até o limite do preço. Então um imóvel de <b>{brl(z.V)}</b> avaliado em <b>{brl(z.aval)}</b> ou mais é
-        financiado inteiro.
+        Na Caixa, pela prática de {REGRAS_MES_CURTO}, o banco empresta até {Math.round(z.ltv * 100)}% do valor que <b>ele avaliar</b>, sem passar do preço. Então um imóvel de <b>{brl(z.V)}</b> avaliado em{" "}
+        <b>{brl(z.aval)}</b> ou mais pode ser financiado inteiro, se a sua renda aguentar a parcela. A avaliação só sai depois do laudo do banco: confirme antes de pagar sinal.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col rounded-xl bg-white/55 p-4">
@@ -363,7 +364,7 @@ function Segredo({ z, r, poup }: { z: SemEntrada; r: R; poup: number }) {
         <p className="font-mono text-xs uppercase tracking-[0.07em]">Teste você mesmo</p>
         <Deslizador id="sim-preco" rotulo="Preço do imóvel" saida={brl(preco)} min={min} max={max} step={1000} valor={preco} onChange={setPreco} humor={humor} />
         <div className="flex flex-col gap-1">
-          <Deslizador id="sim-aval" rotulo="O banco avaliou em" saida={brl(v.aval)} min={80} max={150} step={1} valor={avalPct} onChange={setAvalPct} humor={humor} />
+          <Deslizador id="sim-aval" rotulo="Se o banco avaliar em" saida={brl(v.aval)} min={80} max={150} step={1} valor={avalPct} onChange={setAvalPct} humor={humor} />
           <span className="text-sm text-ink-2">
             {avalPct === 100 ? "igual ao preço" : `${Math.abs(avalPct - 100)}% ${avalPct > 100 ? "acima" : "abaixo"} do preço`}
             {avalPct === avalZero && " · o ponto da entrada zero"}
@@ -451,7 +452,7 @@ function QuemPaga({ r, perfil }: { r: R; perfil: Perfil }) {
     ...(r.extraRenda > 0 ? [["Parte que sua renda não cobre", r.extraRenda, "neutra"] as [string, number, "neutra"]] : []),
     ["ITBI, imposto da prefeitura", (r.V * PARAMS.itbi) / 100, "neutra"],
     ["Escritura e registro no cartório", (r.V * PARAMS.cartorio) / 100, "neutra"],
-    ["Avaliação e taxas do banco", (r.V * PARAMS.avaliacao) / 100, "neutra"],
+    ["Avaliação do banco (estimativa)", (r.V * PARAMS.avaliacao) / 100, "neutra"],
   ];
   const total = r.entrada + r.custos;
   const fr = (x: number) => Math.max(x, 1);
@@ -483,7 +484,7 @@ function QuemPaga({ r, perfil }: { r: R; perfil: Perfil }) {
         <dd className={cn("text-right font-semibold tabular-nums", r.gap ? "text-bad" : "text-ok")}>{brl(r.gap)}</dd>
       </dl>
       <p className="text-[15px] text-ink-2">
-        Na compra, o FGTS <b>só entra na entrada</b>. O ITBI sai do dinheiro guardado. O cartório também, mas ele <b>pode ser incluído no financiamento</b>: pergunte no banco na hora de contratar.
+        Na compra, o FGTS <b>só entra na entrada</b>. O ITBI sai do dinheiro guardado. O cartório também. {REGRA_DESPESAS_NO_FINANCIAMENTO}
         {perfil.fgtsOpt === "sim" && r.fgtsUse === 0 && " Pelas suas respostas, seu FGTS não pode ser usado nessa compra."}
       </p>
       <p className="text-[15px] text-ink-2">

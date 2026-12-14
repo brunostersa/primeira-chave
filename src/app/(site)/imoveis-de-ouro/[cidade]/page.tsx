@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!c) return {};
   return metadadosPagina({
     titulo: `Imóveis de ouro em ${c.nome}`,
-    descricao: `Imóveis escolhidos a dedo em ${c.nome} (${c.uf}), cada um com preço, avaliação do banco, entrada, parcela e o checklist do selo João aprova.`,
+    descricao: `Imóveis escolhidos a dedo em ${c.nome} (${c.uf}), cada um com preço, avaliação do banco, entrada, parcela e o checklist do selo conferido pelo João.`,
     slug: `/imoveis-de-ouro/${c.id}/`,
   });
 }

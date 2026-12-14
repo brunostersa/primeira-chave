@@ -2,6 +2,7 @@ import { ARVORE } from "@/lib/conteudo/arvore";
 import { CARTAS, VEREDITOS } from "@/lib/conteudo/duvide";
 import { no } from "@/lib/conteudo/links";
 import { PARAMS, PARAMS_ATUALIZADOS_EM } from "@/lib/financiamento/params";
+import { AVISO_REGRAS, REGRAS_MES_CURTO } from "@/lib/conteudo/regras";
 import { brl, pct } from "@/lib/format";
 import { SITE } from "@/lib/site-config";
 import { CTAS } from "./ctas";
@@ -59,11 +60,11 @@ function numeros() {
   const f4 = PARAMS.faixas[3];
   return [
     { id: "comprometimento", valor: `${PARAMS.comp}%`, texto: "é quanto da sua renda bruta a parcela pode ocupar.", link: linkDe("quanto-preciso-ganhar") },
-    { id: "cota", valor: `${PARAMS.sbpeLtvUsado}%`, texto: "da avaliação do banco é o máximo que ele empresta, sem passar do preço.", link: linkDe("sem-entrada-casa") },
+    { id: "cota", valor: `${PARAMS.sbpeLtvUsado}%`, texto: `da avaliação é o máximo que a Caixa empresta, sem passar do preço (prática de ${REGRAS_MES_CURTO}; confirme com o banco).`, link: linkDe("sem-entrada-casa") },
     {
       id: "sbpe",
       valor: `${pct(efetivo(PARAMS.sbpeJuros))} ao ano`,
-      texto: `são os juros de mercado (SBPE) que a Caixa mostra hoje, para quem não entra no Minha Casa Minha Vida.`,
+      texto: `são os juros de mercado (SBPE) que a Caixa mostrava em ${REGRAS_MES_CURTO}, para quem não entra no Minha Casa Minha Vida. Podem mudar.`,
       link: linkDe("como-financiar-casa-caixa"),
     },
     { id: "mcmv-f3", valor: brl(f3.rendaAte), texto: `é a renda máxima da faixa 3 do Minha Casa Minha Vida, para imóvel de até ${brl(f3.tetoImovel)}.`, link: linkDe("mcmv-faixas") },
@@ -82,6 +83,8 @@ export function feedRecado() {
     nome: "Recado do João",
     site: SITE.url,
     regrasAtualizadasEm: PARAMS_ATUALIZADOS_EM,
+    // Aviso legal para o rodapé dos e-mails (o template fica no Hub).
+    aviso: AVISO_REGRAS,
     fases: FASES.map((f) => ({
       id: f.id,
       rotulo: f.rotulo,

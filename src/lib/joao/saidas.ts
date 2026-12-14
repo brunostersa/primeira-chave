@@ -6,7 +6,7 @@
 export type TipoSaida = "crise" | "disputa" | "humano" | "geral";
 export type Canal = { nome: string; para: string; url: string; rotulo: string };
 
-const BANCO: Canal = { nome: "Banco ou correspondente", para: "Crédito, parcela e análise. Quem decide é o banco.", url: "/simulador/", rotulo: "Levar a simulação" };
+const BANCO: Canal = { nome: "Banco ou correspondente", para: "Crédito, parcela e análise. Quem decide é o banco.", url: "/simulador-financiamento-caixa/", rotulo: "Levar a simulação" };
 const DEFENSORIA: Canal = { nome: "Defensoria Pública de Goiás", para: "Orientação jurídica para quem não pode pagar advogado.", url: "https://www.defensoria.go.def.br", rotulo: "Abrir o site" };
 const PROCON: Canal = { nome: "Procon Goiás", para: "Reclamação contra empresa.", url: "https://goias.gov.br/procon/", rotulo: "Abrir o site" };
 const CONSUMIDOR: Canal = { nome: "Consumidor.gov.br", para: "Reclamação direta com a empresa, pela internet.", url: "https://www.consumidor.gov.br", rotulo: "Abrir o site" };

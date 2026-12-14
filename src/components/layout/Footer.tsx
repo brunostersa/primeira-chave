@@ -1,3 +1,4 @@
+import { AVISO_REGRAS } from "@/lib/conteudo/regras";
 import Link from "next/link";
 import { LogoNome } from "@/components/brand/Logo";
 import { JoaoDeBarro } from "@/components/brand/JoaoDeBarro";
@@ -29,7 +30,7 @@ export function Footer() {
               <LogoNome cota icone />
             </span>
             <p className="max-w-sm text-sm text-ink-2">
-              Do zero à chave do seu primeiro imóvel. Conteúdo educativo: não somos banco nem correspondente, e nada aqui é aprovação de crédito.
+              Do zero à chave do seu primeiro imóvel. {AVISO_REGRAS}
             </p>
             <Link href={simulador.slug} className="w-fit font-semibold underline underline-offset-4">
               Simular quanto você pode comprar

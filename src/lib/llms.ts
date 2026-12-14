@@ -28,9 +28,9 @@ export function llmsTxt() {
     `# ${SITE.nome}`,
     `> ${SITE.descricao}`,
     [
-      `Site educativo e independente sobre a compra do primeiro imóvel no Brasil, em português claro. Não é banco nem correspondente bancário e não aprova crédito.`,
-      `As regras de financiamento (faixas do Minha Casa Minha Vida, juros, prazo, 30% da renda, 80% da avaliação) foram conferidas no simulador oficial da Caixa (${PARAMS_ATUALIZADOS_EM}) e são testadas a cada mudança.`,
-      `Regra central: o banco empresta até 80% do valor de avaliação do imóvel, sem passar do preço; se a avaliação vier 25% ou mais acima do preço, a entrada pode zerar (ITBI e cartório continuam por conta do comprador). Em imóveis retomados pela Caixa, vale o menor valor entre preço e avaliação.`,
+      `Site educativo e independente sobre a compra do primeiro imóvel no Brasil, em português claro. Não é a Caixa, banco, correspondente bancário nem órgão do governo, e não aprova crédito.`,
+      `As regras de financiamento (faixas do Minha Casa Minha Vida, juros, prazo, 30% da renda, 80% da avaliação) têm como base as regras públicas da Caixa e do MCMV vigentes em ${PARAMS_ATUALIZADOS_EM}, conferidas no simulador da Caixa; podem mudar a qualquer momento.`,
+      `Regra central (prática da Caixa; confirme com o banco): o banco empresta até 80% do valor de avaliação do imóvel, sem passar do preço; se a avaliação vier 25% ou mais acima do preço, a entrada pode zerar (ITBI e cartório continuam por conta do comprador). Em imóveis retomados pela Caixa, vale o menor valor entre preço e avaliação.`,
       `Dados de mercado com fonte e data: IVG-R (Banco Central), FipeZAP (preço de anúncio) e ITBI pago das prefeituras de São Paulo, Recife e Porto Alegre (preço de compra real).`,
     ].join("\n\n"),
     `## Ferramentas\n\n${ferramentas.itens.filter((i) => i.href).map((i) => `- [${i.titulo}](${url(i.href!)}): ${i.resumo ?? ""}`).join("\n")}`,

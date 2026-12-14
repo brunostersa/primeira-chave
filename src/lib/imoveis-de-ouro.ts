@@ -67,6 +67,8 @@ export type ImovelDeOuro = {
   vinculo: string | null;
   selo: ItemSelo[];
   analisadoEm: string;
+  /** Última atualização de preço ou laudo, se depois da análise (AAAA-MM-DD). */
+  atualizadoEm?: string;
 };
 
 const pasta = "/imoveis-de-ouro/goianira-casa-parque-los-angeles";
@@ -154,14 +156,15 @@ export const IMOVEIS_DE_OURO: ImovelDeOuro[] = [
     vinculo: "Esta é uma página de imóvel como todas deveriam ser: cada item conferido e cada número com a origem à mostra, para você decidir sem precisar confiar na gente.",
     selo: [
       { item: "Aceita financiamento", situacao: "ok", nota: "Informado no anúncio; a casa é de alvenaria, com laje, como o banco pede." },
-      { item: "Avaliação do banco acima do preço", situacao: "ok", nota: "Laudo da Caixa de R$ 244 mil, R$ 19 mil acima do preço: como o banco financia 80% do laudo, a entrada fica menor que 20% do preço." },
+      { item: "Avaliação do banco acima do preço", situacao: "ok", nota: "Laudo da Caixa de R$ 244 mil, R$ 19 mil acima do preço: como a Caixa financia até 80% do laudo, sem passar do preço, a entrada fica menor que 20% do preço." },
       { item: "Pronta para morar", situacao: "ok", nota: "Reforma finalizada; as fotos mostram pisos, pintura e banheiros novos." },
-      { item: "Cabe no Minha Casa Minha Vida", situacao: "ok", nota: "Abaixo do teto de R$ 400 mil da Faixa 3." },
+      { item: "Cabe no Minha Casa Minha Vida", situacao: "ok", nota: "Abaixo do teto de R$ 400 mil da Faixa 3, para renda familiar acima de R$ 5 mil. Nas Faixas 1 e 2 o teto é menor e a casa passa do limite." },
       { item: "Matrícula sem nada que trave a venda", situacao: "ok", nota: "Certidão de matrícula conferida: sem penhora, hipoteca ou usufruto que impeça a venda." },
       { item: "Construção averbada na matrícula", situacao: "ok", nota: "A casa consta na matrícula: o banco financia o imóvel inteiro, não só o terreno." },
       { item: "Laudo de avaliação conferido", situacao: "ok", nota: "Laudo da Caixa conferido: R$ 244 mil." },
     ],
     analisadoEm: "2026-11-03",
+    atualizadoEm: "2026-12-02",
   },
 ];
 

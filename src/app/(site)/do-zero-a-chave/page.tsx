@@ -7,6 +7,8 @@ import { BaixarGuia } from "@/components/recado/BaixarGuia";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/badge";
 import { metadadosPagina } from "@/lib/seo";
+import { AvisoRegras } from "@/components/conteudo/AvisoRegras";
+import { REGRAS_MES_CURTO } from "@/lib/conteudo/regras";
 
 export const metadata: Metadata = metadadosPagina({
   titulo: "Do zero à chave: o guia grátis do primeiro imóvel (PDF)",
@@ -61,7 +63,7 @@ const FASES = [
 ];
 
 const DENTRO = [
-  "Os dez números que decidem a compra, conferidos no simulador da Caixa",
+  `Os dez números que decidem a compra, com base nas regras da Caixa de ${REGRAS_MES_CURTO}`,
   "O mapa das 5 fases, do primeiro cálculo até a chave",
   "A fase 1 inteira: quanto ganhar, faixas do Minha Casa Minha Vida, FGTS e documentos",
   "Os checklists das 5 fases, para marcar e levar ao banco",
@@ -282,6 +284,7 @@ export default function DoZeroAChavePage() {
           </Button>
         </div>
       </section>
+      <AvisoRegras className="mx-auto max-w-3xl px-4 text-center text-sm text-muted" />
     </article>
   );
 }

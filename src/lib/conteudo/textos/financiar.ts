@@ -1,17 +1,24 @@
 import { mipRate, tabela } from "../../financiamento/engine";
 import { PARAMS } from "../../financiamento/params";
+import { REGRA_COTA, REGRA_FGTS_CURTA, REGRAS_MES_CURTO } from "../regras";
 import type { Texto } from "../tipos";
 
 // Quanto custa financiar: R$ 240 mil (imóvel de R$ 300 mil) na faixa 3, em 35 anos, pelo motor validado.
 const F3 = PARAMS.faixas[2];
 const custo = tabela(240000, F3.juros / 100 / 12, PARAMS.prazoMax, 300000, "price", mipRate(30), PARAMS.dfi / 100, PARAMS.taxaAdm);
 const milR = (v: number) => `R$ ${Math.round(v / 1000)} mil`;
+// Quantas vezes o valor emprestado o total pago chega a passar (sai do motor, não do texto).
+const vezes = Math.floor(custo.total / 240000);
+const passaDo = ["do valor", "do valor", "do dobro", "do triplo", "do quádruplo"][vezes] ?? `de ${vezes} vezes`;
+
+/** "80 anos e 6 meses", de PARAMS.idadeLimite. */
+const idadeTexto = `${Math.floor(PARAMS.idadeLimite)} anos${PARAMS.idadeLimite % 1 ? ` e ${Math.round((PARAMS.idadeLimite % 1) * 12)} meses` : ""}`;
 
 export const TEXTOS_FINANCIAR: Record<string, Texto> = {
   "como-financiar-casa-caixa": {
     tituloSeo: "Como financiar uma casa pela Caixa: passo a passo",
     descricao: "O passo a passo para financiar uma casa pela Caixa, do simulador às chaves: renda, entrada, documentos, avaliação, contrato e registro.",
-    resposta: "Em 6 passos: **simular**, **pedir a aprovação de crédito**, **escolher a casa**, **avaliação do banco**, **assinar o contrato** e **registrar**. A Caixa financia até 80% da [avaliação](g:avaliacao), com parcela de até 30% da sua renda.",
+    resposta: `Em 6 passos: **simular**, **pedir a aprovação de crédito**, **escolher a casa**, **avaliação do banco**, **assinar o contrato** e **registrar**. A Caixa pode financiar até ${PARAMS.mcmvLtv}% da [avaliação](g:avaliacao), sem passar do preço, com parcela de até ${PARAMS.comp}% da sua renda.`,
     secoes: [
       {
         titulo: "Quanto a Caixa empresta para a sua renda",
@@ -27,7 +34,7 @@ export const TEXTOS_FINANCIAR: Record<string, Texto> = {
               { titulo: "Escolha a casa", texto: "Já sabendo seu teto. Confira a [matrícula](#certidao-matricula)." },
               { titulo: "Avaliação", texto: "O engenheiro da Caixa vistoria e dá o valor. Veja [o que muda](#avaliacao-do-imovel)." },
               { titulo: "Contrato", texto: "Comprador e vendedor assinam no dia marcado pela Caixa." },
-              { titulo: "Registro e chaves", texto: "Pague o ITBI e registre em até 30 dias. Veja [registro e chaves](#registro-do-imovel)." },
+              { titulo: "Registro e chaves", texto: "Pague o ITBI e leve o contrato ao cartório no prazo do contrato (em geral, 30 dias). Veja [registro e chaves](#registro-do-imovel)." },
             ],
           },
         ],
@@ -38,8 +45,8 @@ export const TEXTOS_FINANCIAR: Record<string, Texto> = {
           {
             lista: [
               "Parcela de até **30% da [renda bruta](g:renda-bruta)**, descontadas outras parcelas.",
-              "Prazo de até **35 anos**, desde que idade + prazo não passe de 80 anos e 6 meses.",
-              "Até **80% da avaliação**, sem passar do preço de venda.",
+              `Prazo de até **${PARAMS.prazoMax / 12} anos**, desde que idade + prazo não passe de ${idadeTexto}.`,
+              REGRA_COTA,
               "Juros conforme a faixa de renda: veja a [tabela do MCMV](#mcmv-faixas).",
             ],
           },
@@ -155,7 +162,7 @@ export const TEXTOS_FINANCIAR: Record<string, Texto> = {
       },
       { titulo: "Sem entrada?", blocos: [{ p: "Vale a mesma regra da avaliação: veja [apartamento sem entrada](#sem-entrada-apartamento)." }] },
     ],
-    faq: [{ q: "Apartamento usado financia igual ao novo?", a: "Na Caixa, a cota é a mesma (até 80%). A avaliação de usado costuma ser mais rigorosa com conservação." },
+    faq: [{ q: "Apartamento usado financia igual ao novo?", a: `Na Caixa, a cota é a mesma: até ${PARAMS.sbpeLtvUsado}% no SAC (70% na Price). A avaliação de usado costuma ser mais rigorosa com conservação.` },
       { q: "Dá para financiar apartamento na planta pela Caixa?", a: "Dá. Em geral você paga a construtora durante a obra e financia o saldo na entrega; em alguns empreendimentos, o financiamento já começa na obra." },
       { q: "O que é o INCC?", a: "É o índice que mede o custo da construção. Ele costuma corrigir as parcelas pagas à construtora durante a obra." },
       { q: "O condomínio entra na análise do banco?", a: "Não entra nos 30% da renda, mas pese no seu orçamento: ele vem todo mês junto com a parcela." },
@@ -166,7 +173,7 @@ export const TEXTOS_FINANCIAR: Record<string, Texto> = {
     tituloSeo: "Como financiar imóvel usado pela Caixa",
     h1: "Como financiar imóvel usado pela Caixa",
     descricao: "Regras para financiar imóvel usado na Caixa: cota, avaliação, documentação do vendedor e os cuidados que evitam surpresa.",
-    resposta: "A Caixa financia até **80% da avaliação** de imóvel usado, no [Minha Casa Minha Vida](#minha-casa-minha-vida) ou na [SBPE](g:sbpe). O segredo do usado está em dois documentos: a [avaliação](g:avaliacao) e a [matrícula](g:matricula).",
+    resposta: `A Caixa pode financiar até **${PARAMS.mcmvLtv}% da avaliação** de imóvel usado, no [Minha Casa Minha Vida](#minha-casa-minha-vida) ou na [SBPE](g:sbpe). O segredo do usado está em dois documentos: a [avaliação](g:avaliacao) e a [matrícula](g:matricula).`,
     secoes: [
       {
         titulo: "Os cuidados do usado",
@@ -184,7 +191,7 @@ export const TEXTOS_FINANCIAR: Record<string, Texto> = {
       {
         titulo: "A oportunidade do usado",
         blocos: [
-          { p: "Usado que precisa de reforma ou de venda rápida costuma sair abaixo do mercado. Se a avaliação vier bem acima do preço, a entrada cai — às vezes a zero. Veja [financiar sem entrada](#sem-entrada-casa)." },
+          { p: `Usado que precisa de reforma ou de venda rápida costuma sair abaixo do mercado. Se a avaliação vier bem acima do preço, a entrada pode cair, às vezes a zero, se a renda aguentar. ${REGRA_COTA} Veja [financiar sem entrada](#sem-entrada-casa).` },
           { p: "Quem vende também precisa entender isso: [como vender um imóvel pela Caixa](#vender-para-quem-financia)." },
         ],
       },
@@ -220,7 +227,7 @@ export const TEXTOS_FINANCIAR: Record<string, Texto> = {
     tituloSeo: "Quanto custa financiar um apartamento: juros, seguros e taxas",
     h1: "Quanto custa financiar um apartamento (ou uma casa)",
     descricao: "Quanto custa financiar um apartamento, além do preço: juros, seguros obrigatórios, taxa de administração, TR, ITBI e cartório, com exemplo.",
-    resposta: "Para saber quanto custa financiar um apartamento, some ao preço os **juros**, os **seguros** ([MIP e DFI](g:mip-dfi)), a **taxa de administração** e a correção pela [TR](g:tr) durante o contrato — e, na compra, **ITBI e cartório** (perto de 5%).",
+    resposta: "Para saber quanto custa financiar um apartamento, some ao preço os **juros**, os **seguros** ([MIP e DFI](g:mip-dfi)), a **taxa de administração** e a correção pela [TR](g:tr) durante o contrato — e, na compra, **ITBI e cartório** (de 4% a 6%, conforme a cidade e o estado).",
     secoes: [
       {
         titulo: "Quanto você paga no total",
@@ -231,7 +238,7 @@ export const TEXTOS_FINANCIAR: Record<string, Texto> = {
               alt: "Quanto custa financiar um apartamento: R$ 240 mil financiados em 35 anos na faixa 3 do Minha Casa Minha Vida e o total pago com juros, seguros e taxas",
               etiqueta: "Quanto custa financiar",
               titulo: "Em 35 anos,",
-              destaque: "o total passa do dobro.",
+              destaque: `o total passa ${passaDo}.`,
               esquema: {
                 tipo: "divisao",
                 total: `total pago em 35 anos: ${milR(custo.total)}`,
@@ -240,7 +247,7 @@ export const TEXTOS_FINANCIAR: Record<string, Texto> = {
                   { rotulo: "juros, seguros e taxas", valor: custo.total - 240000, texto: milR(custo.total - 240000), tom: "bad" },
                 ],
               },
-              legenda: `Imóvel de R$ 300 mil, R$ 240 mil financiados na faixa 3 (PRICE, sem TR). Calculado com as regras da Caixa conferidas no simulador.`,
+              legenda: `Imóvel de R$ 300 mil, R$ 240 mil financiados na faixa 3 (PRICE, sem TR). Estimativa com base nas regras da Caixa de ${REGRAS_MES_CURTO}, que podem mudar.`,
             },
           },
           { p: "O que mais reduz essa conta é **amortizar cedo**: cada real abatido nos primeiros anos deixa de pagar juros por décadas. Veja [como usar o FGTS para amortizar](#amortizar-fgts)." },
@@ -254,12 +261,12 @@ export const TEXTOS_FINANCIAR: Record<string, Texto> = {
         titulo: "Durante o contrato",
         blocos: [
           { calculo: "sac-x-price" },
-          { p: "O total pago passa de duas vezes o valor financiado em 35 anos. Abater com o [FGTS](#amortizar-fgts) ou adiantar parcelas no começo reduz muito essa conta." },
+          { p: `O total pago passa de ${vezes} vezes o valor financiado em 35 anos. Abater com o [FGTS](#amortizar-fgts) ou adiantar parcelas no começo reduz muito essa conta.` },
         ],
       },
     ],
     faq: [{ q: "O que é CET?", a: "Custo Efetivo Total: a taxa que soma juros, seguros e tarifas. O banco é obrigado a informar antes de você assinar." },
-      { q: "Quanto custa financiar um apartamento de R$ 300 mil?", a: "Na faixa 3, com R$ 240 mil financiados em 35 anos, o total de parcelas passa do dobro do valor emprestado. A conta exata depende da sua faixa, do prazo e do sistema (SAC ou PRICE)." },
+      { q: "Quanto custa financiar um apartamento de R$ 300 mil?", a: `Na faixa 3, com R$ 240 mil financiados em 35 anos, o total de parcelas passa ${passaDo} do valor emprestado (${milR(custo.total)}, pela estimativa). A conta exata depende da sua faixa, do prazo e do sistema (SAC ou PRICE).` },
       { q: "Os seguros são obrigatórios?", a: "Sim: o MIP (morte e invalidez) e o DFI (danos ao imóvel) vêm na parcela de todo financiamento habitacional." },
     ],
   },
@@ -320,7 +327,7 @@ export const TEXTOS_FINANCIAR: Record<string, Texto> = {
     tituloSeo: "Como funciona o consórcio de imóvel e quando vale mais",
     h1: "Como funciona o consórcio de imóvel (e quando vale mais que financiar)",
     descricao: "Como funciona um consórcio de imóvel: taxa de administração, sorteio, lance e carta de crédito, comparados ao financiamento, com custos e prazos.",
-    resposta: "Como funciona um consórcio de imóvel: o grupo junta dinheiro todo mês e, a cada assembleia, alguém recebe a [carta de crédito](g:carta-de-credito) por **sorteio** ou **lance**. Não tem juros, mas tem taxa de administração. **Financiamento**: a chave vem agora, com juros. Quem precisa morar logo financia; quem pode esperar pode considerar o consórcio.",
+    resposta: "Como funciona um consórcio de imóvel: o grupo junta dinheiro todo mês e, a cada assembleia, alguém recebe a carta de crédito por **sorteio** ou **lance**. Não tem juros, mas tem taxa de administração. **Financiamento**: a chave vem agora, com juros. Quem precisa morar logo financia; quem pode esperar pode considerar o consórcio.",
     secoes: [
       {
         titulo: "Como funciona o consórcio de imóvel, na prática",
@@ -371,7 +378,7 @@ export const TEXTOS_FINANCIAR: Record<string, Texto> = {
       },
       { titulo: "Compare as parcelas", blocos: [{ p: "Compare a parcela do consórcio com a do [simulador](#simulador) e com o aluguel que você paga hoje: veja também [alugar ou financiar](#alugar-ou-financiar)." }] },
     ],
-    faq: [{ q: "Dá para usar FGTS no consórcio?", a: "Sim, em situações previstas nas regras do FGTS, como para dar lance ou complementar a carta." },
+    faq: [{ q: "Dá para usar FGTS no consórcio?", a: `Sim, nas mesmas condições da compra (${REGRA_FGTS_CURTA}), para dar lance ou completar a carta.` },
       { q: "Consórcio tem juros?", a: "Não. O custo é a taxa de administração, mais fundo de reserva e seguros, e as parcelas são corrigidas por um índice." },
       { q: "Quanto tempo demora para ser contemplado?", a: "Não há data certa: depende do sorteio ou de um lance vencedor. Pode ser no primeiro mês ou no último." },
     ],
@@ -396,7 +403,7 @@ export const TEXTOS_FINANCIAR: Record<string, Texto> = {
                 tipo: "comparar",
                 colunas: [
                   { titulo: "Alugar", tom: "planta", itens: ["Muda quando quiser", "Sem entrada nem ITBI", "Reajuste todo ano"] },
-                  { titulo: "Financiar", tom: "mark", itens: ["Parcela vira patrimônio", "Entrada e ~5% de custos", "Juros, mas o imóvel é seu"] },
+                  { titulo: "Financiar", tom: "mark", itens: ["Parcela vira patrimônio", "Entrada e 4% a 6% de custos", "Juros, mas o imóvel é seu"] },
                 ],
               },
             },
@@ -420,7 +427,7 @@ export const TEXTOS_FINANCIAR: Record<string, Texto> = {
     ],
     faq: [{ q: "Aluguel é dinheiro jogado fora?", a: "Não: paga flexibilidade. A parcela também tem juros. A conta certa compara os dois, não só o valor do mês." },
       { q: "Compensa financiar se a parcela for maior que o aluguel?", a: "Pode compensar se você vai ficar muitos anos e a parcela cabe com folga. Se aperta o mês, o risco é maior que o ganho." },
-      { q: "E se eu guardar a diferença e comprar à vista depois?", a: "Funciona para quem tem disciplina e renda estável, mas os preços sobem no caminho: as avaliações dos bancos subiram perto de 5% no último ano." },
+      { q: "E se eu guardar a diferença e comprar à vista depois?", a: "Funciona para quem tem disciplina e renda estável, mas os preços costumam subir no caminho, e o aluguel também." },
     ],
   },
 };

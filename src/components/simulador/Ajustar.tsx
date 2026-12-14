@@ -5,6 +5,7 @@ import { cn } from "@/components/ui/utils";
 import type { Bloqueio, Perfil, Resultado as R } from "@/lib/financiamento/engine";
 import { evento } from "@/lib/evento";
 import { brl, digitos, milhar, pct } from "@/lib/format";
+import { REGRAS_MES_CURTO } from "@/lib/conteudo/regras";
 
 type Props = {
   perfil: Perfil;
@@ -54,7 +55,7 @@ export function Ajustar({ perfil, r, mudar, onRefazer, quitando, className }: Pr
         : perfil.fgts3 !== "sim"
           ? "Fora da conta: o FGTS só entra na compra com 3 anos de carteira, somando os empregos."
           : perfil.imovel === "sim"
-            ? "Fora da conta: quem já tem imóvel no nome, em geral, não usa o FGTS."
+            ? "Fora da conta: quem tem imóvel residencial na cidade onde mora ou trabalha (ou nas vizinhas), ou um financiamento ativo pelo SFH, não usa o FGTS na compra. Se o seu imóvel fica em outra cidade, o FGTS pode entrar."
             : null
       : null;
 
@@ -243,7 +244,7 @@ export function Ajustar({ perfil, r, mudar, onRefazer, quitando, className }: Pr
       </details>
 
       <p className="border-t border-line px-5 py-3 text-sm text-muted sm:px-6">
-        Estimativa com base nas regras da Caixa, que podem mudar a qualquer momento. Não é aprovação de crédito.
+        Estimativa com base nas regras da Caixa e do MCMV de {REGRAS_MES_CURTO}, que podem mudar a qualquer momento. Não é aprovação de crédito.
       </p>
     </section>
   );
@@ -304,7 +305,7 @@ function respostasExtras(p: Perfil, junto: boolean): Extra[] {
     {
       chave: "imovel",
       rotulo: junto ? "Algum de vocês já tem imóvel no nome?" : "Você já tem algum imóvel no seu nome?",
-      ajuda: "Quem já tem não entra no Minha Casa Minha Vida.",
+      ajuda: "Conta imóvel residencial ou financiamento habitacional. Quem tem não entra no Minha Casa Minha Vida.",
       valor: p.imovel,
       mostrar: true,
       opcoes: [

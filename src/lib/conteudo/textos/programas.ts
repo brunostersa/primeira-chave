@@ -1,13 +1,16 @@
 import { PARAMS } from "../../financiamento/params";
+import { REGRAS_ANO, REGRAS_MES, REGRAS_MES_CURTO } from "../regras";
 import type { Texto } from "../tipos";
 
 const milP = (v: number) => `R$ ${Math.round(v / 1000)} mil`;
+const rendas = PARAMS.faixas.map((f) => `até R$ ${f.rendaAte.toLocaleString("pt-BR")}`);
+const listaRendas = `${rendas.slice(0, -1).join(", ")} e ${rendas[rendas.length - 1]}`;
 
 export const TEXTOS_PROGRAMAS: Record<string, Texto> = {
   "mcmv-faixas": {
-    tituloSeo: "Faixas do Minha Casa Minha Vida 2026: renda, teto e juros",
-    descricao: "As 4 faixas do Minha Casa Minha Vida em 2026: renda bruta familiar, valor máximo do imóvel e juros de cada uma, conferidos no simulador da Caixa.",
-    resposta: "São **4 faixas pela renda bruta da família**: até R$ 3.200, até R$ 5.000, até R$ 9.600 e até R$ 13.000. Quanto menor a renda, **menores os juros**; nas faixas 1 e 2 pode haver subsídio.",
+    tituloSeo: `Faixas do Minha Casa Minha Vida ${REGRAS_ANO}: renda, teto e juros`,
+    descricao: `As ${PARAMS.faixas.length} faixas do Minha Casa Minha Vida em ${REGRAS_ANO}: renda bruta familiar, teto do imóvel e juros de cada uma, com base nas regras de ${REGRAS_MES_CURTO}, que podem mudar.`,
+    resposta: `São **${PARAMS.faixas.length} faixas pela renda bruta da família**: ${listaRendas}. Quanto menor a renda, **menores os juros**; nas faixas 1 e 2 pode haver subsídio.`,
     secoes: [
       {
         titulo: "O teto do imóvel em cada faixa",
@@ -15,7 +18,7 @@ export const TEXTOS_PROGRAMAS: Record<string, Texto> = {
           {
             figura: {
               id: "teto-por-faixa",
-              alt: "Faixas do Minha Casa Minha Vida em 2026: valor máximo do imóvel em cada faixa de renda, de R$ 210 mil na faixa 1 a R$ 600 mil na faixa 4",
+              alt: `Faixas do Minha Casa Minha Vida em ${REGRAS_ANO}: valor máximo do imóvel em cada faixa de renda, de ${milP(PARAMS.faixas[0].tetoImovel)} na faixa 1 a ${milP(PARAMS.faixas[PARAMS.faixas.length - 1].tetoImovel)} na faixa ${PARAMS.faixas.length}`,
               etiqueta: "Faixas do Minha Casa Minha Vida",
               titulo: "Quanto maior a faixa,",
               destaque: "maior o teto do imóvel.",
@@ -28,7 +31,7 @@ export const TEXTOS_PROGRAMAS: Record<string, Texto> = {
                   tom: "mark" as const,
                 })),
               },
-              legenda: "Renda bruta da família por mês. *Nas faixas 1 e 2 o teto vai de R$ 210 mil a R$ 275 mil conforme a cidade.",
+              legenda: "Renda bruta da família por mês. *Nas faixas 1 e 2 o teto depende do tamanho da cidade e pode passar disso nas cidades maiores.",
             },
           },
         ],
@@ -45,12 +48,12 @@ export const TEXTOS_PROGRAMAS: Record<string, Texto> = {
               "Imóvel acima do teto sai do programa e vai para a linha de mercado ([SBPE](g:sbpe)), com juros maiores.",
             ],
           },
-          { p: "Fontes: Portaria MCID 333/2026 (rendas) e Conselho Curador do FGTS (tetos). Juros conferidos no simulador da Caixa em outubro de 2026." },
+          { p: `Fontes: Portaria MCID 333/2026 (rendas) e Resolução do Conselho Curador do FGTS 1.148/2026 (tetos). Juros com base nas regras da Caixa de ${REGRAS_MES}. Essas regras podem mudar a qualquer momento.` },
         ],
       },
     ],
     faq: [
-      { q: "Quem já tem imóvel pode entrar?", a: "Não. O programa é para quem não tem imóvel no nome." },
+      { q: "Quem já tem imóvel pode entrar?", a: "Em regra, não. O programa é para quem não tem imóvel residencial nem financiamento habitacional e não recebeu benefício do governo para moradia nos últimos 10 anos (Lei 14.620, art. 9º)." },
       { q: "Autônomo pode participar?", a: "Pode, comprovando a renda com extratos e declaração." },
       { q: "Posso comprar um imóvel acima do teto da minha faixa?", a: "Pelo programa, não. Acima do teto, o financiamento vai para a linha de mercado, com juros maiores." },
     ],
@@ -67,7 +70,7 @@ export const TEXTOS_PROGRAMAS: Record<string, Texto> = {
           {
             figura: {
               id: "linha-do-tempo",
-              alt: "Linha do tempo do programa habitacional: Minha Casa Minha Vida em 2009, Casa Verde e Amarela em 2021 e a volta do Minha Casa Minha Vida em 2023",
+              alt: "Linha do tempo do programa habitacional: Minha Casa Minha Vida em 2009, Casa Verde e Amarela em 2020 (MP 996, que virou lei em 2021) e a volta do Minha Casa Minha Vida em 2023",
               etiqueta: "Casa Verde e Amarela",
               titulo: "O nome mudou duas vezes;",
               destaque: "hoje é Minha Casa Minha Vida.",
@@ -75,7 +78,7 @@ export const TEXTOS_PROGRAMAS: Record<string, Texto> = {
                 tipo: "linha",
                 marcos: [
                   { rotulo: "2009", detalhe: "nasce o Minha Casa Minha Vida" },
-                  { rotulo: "2021", detalhe: "vira Casa Verde e Amarela" },
+                  { rotulo: "2020", detalhe: "vira Casa Verde e Amarela (MP 996; lei em 2021)" },
                   { rotulo: "2023", detalhe: "volta o Minha Casa Minha Vida" },
                 ],
                 trechos: [

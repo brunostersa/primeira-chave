@@ -4,6 +4,8 @@
  * Nada aqui promete comissão, indicação paga ou aprovação de crédito.
  */
 
+import { REGRA_FGTS_CURTA } from "./regras";
+
 export type Persona = {
   id: string;
   /** Rótulo curto (menu, cartões). */
@@ -104,8 +106,8 @@ export const PERSONAS: Persona[] = [
     quem: "Quem é o correspondente (CCA)?",
     papel: "O Correspondente Caixa Aqui recebe os documentos e encaminha o financiamento ao banco, que é quem aprova.",
     titulo: "Para o correspondente: cliente que chega pronto para a análise",
-    tituloSeo: "Correspondente Caixa Aqui: cliente que chega pronto",
-    descricao: "Para o correspondente Caixa Aqui: clientes que chegam sabendo a faixa, com o CPF conferido no Registrato e a lista de documentos em mãos. Menos retrabalho.",
+    tituloSeo: "Para correspondentes bancários: cliente que chega pronto",
+    descricao: "Para correspondentes bancários: clientes que chegam sabendo a faixa, com o CPF conferido no Registrato e a lista de documentos em mãos. Menos retrabalho.",
     promessa: "Menos retrabalho: o cliente chega sabendo a faixa, com o CPF conferido e a lista de documentos em mãos.",
     trava: [
       "Cliente com restrição no nome descobre só na análise.",
@@ -117,7 +119,7 @@ export const PERSONAS: Persona[] = [
       { titulo: "Simulador com as regras da Caixa", texto: "Conferido no simulador oficial em seis perfis de renda.", href: SIMULADOR },
       { titulo: "Registrato e score", texto: "O cliente vê antes o que o banco vai ver.", href: "/atalhos/registrato/" },
       { titulo: "Checklist de documentos", texto: "Comprador, vendedor e imóvel, para entregar de uma vez.", href: "/documentos-para-financiar-imovel/" },
-      { titulo: "FGTS", texto: "As três regras para o FGTS entrar na compra.", href: "/usar-fgts-para-comprar-imovel/" },
+      { titulo: "FGTS", texto: `As regras para o FGTS entrar na compra: ${REGRA_FGTS_CURTA}.`, href: "/usar-fgts-para-comprar-imovel/" },
       { titulo: "Comunidade no WhatsApp", texto: "Um card pronto por semana e um grupo para tirar dúvida de financiamento.", href: "/grupo/" },
     ],
     passos: [
@@ -192,7 +194,7 @@ export const PERSONAS: Persona[] = [
     ],
     cartas: ["leilao-sempre-barato", "preco-por-fora", "anuncio-alto"],
     faq: [
-      { q: "Imóvel reformado é avaliado acima do preço de compra?", a: "Costuma ser, porque a reforma aumenta o valor de mercado. É isso que permite ao comprador final financiar com pouca ou nenhuma entrada." },
+      { q: "Imóvel reformado é avaliado acima do preço de compra?", a: "Pode ser, porque a reforma pode aumentar o valor de mercado, mas não é garantido: quem decide é o engenheiro do banco. Quando acontece, o comprador final pode precisar de menos entrada." },
     ],
   },
   {

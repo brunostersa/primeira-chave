@@ -13,7 +13,7 @@ import { Badge, Eyebrow } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { custosDaCompra } from "@/lib/financiamento/custos";
 import { calcular, PERFIL_VAZIO, rendaMinimaPara, type Resultado } from "@/lib/financiamento/engine";
-import { PARAMS_ATUALIZADOS_EM } from "@/lib/financiamento/params";
+import { REGRAS_MES_CURTO, REGRA_FGTS_CURTA } from "@/lib/conteudo/regras";
 import { brl } from "@/lib/format";
 import { distancia, IMOVEIS_DE_OURO, SOBRE_CIDADES, imovelDeOuro, seloAprovado, slugImovel, type ImovelDeOuro, type Situacao } from "@/lib/imoveis-de-ouro";
 import { linkWhatsapp } from "@/lib/hub";
@@ -165,11 +165,11 @@ export default async function PaginaImovelDeOuro({ params }: Props) {
     {
       k: "Parcela estimada",
       v: `${brl(r.price.first.pg)}/mês`,
-      sub: `${i.avaliacao.banco}, ${juros}`,
+      sub: `regras da ${i.avaliacao.banco}, ${juros}`,
       lado: "direita",
       ajuda: (
         <>
-          Estimativa pela {i.avaliacao.banco}, {r.prog.nome}, {juros}, em {Math.round(r.n / 12)} anos, tabela PRICE, com seguros e taxa, para alguém de 30 anos. Na SAC começa em{" "}
+          Estimativa da Primeira Chave com as regras da {i.avaliacao.banco} de {REGRAS_MES_CURTO} (podem mudar), {r.prog.nome}, {juros}, em {Math.round(r.n / 12)} anos, tabela PRICE, com seguros e taxa, para alguém de 30 anos. Na SAC começa em{" "}
           {brl(r.sac.first.pg)} e vai caindo.
           <br />A casa aceita financiamento por outros bancos também; cada um tem juros, seguros e laudo próprios, e a parcela final sai da proposta do banco.
         </>
@@ -207,7 +207,7 @@ export default async function PaginaImovelDeOuro({ params }: Props) {
       {/* Capa de borda a borda, com o carimbo do selo. */}
       <div className="px-1.5 sm:px-2">
         <MosaicoCapa fotos={i.fotos}>
-          <a href="#selo" className="absolute top-4 right-4 hidden transition-transform hover:scale-105 sm:block" aria-label={aprovado ? "Selo João aprova: ver o que foi conferido" : "Selo em análise"}>
+          <a href="#selo" className="absolute top-4 right-4 hidden transition-transform hover:scale-105 sm:block" aria-label={aprovado ? "Selo conferido pelo João: ver o que foi conferido" : "Selo em análise"}>
             <Carimbo aprovado={aprovado} className="w-32 lg:w-40" />
           </a>
         </MosaicoCapa>
@@ -223,7 +223,7 @@ export default async function PaginaImovelDeOuro({ params }: Props) {
             <h1 className="font-display text-[clamp(34px,4.6vw,68px)] font-light leading-[1.02]">{i.titulo}</h1>
             <p className="max-w-3xl text-lg text-ink-2">{i.resumo}</p>
             <div className="flex flex-wrap gap-2">
-              <Badge tone={aprovado ? "ok" : "warn"}>{aprovado ? "Selo João aprova" : "Selo em análise"}</Badge>
+              <Badge tone={aprovado ? "ok" : "warn"}>{aprovado ? "Selo conferido pelo João" : "Selo em análise"}</Badge>
               <Badge tone="ok">Aceita financiamento</Badge>
               <Badge>{r.prog.curto}</Badge>
               <Badge>
@@ -277,7 +277,7 @@ export default async function PaginaImovelDeOuro({ params }: Props) {
             <BarraDaConta preco={i.preco} financiado={r.P} custos={custos.total} />
             <ul className="grid gap-x-10 gap-y-3 text-[15px] @3xl:grid-cols-2">
               <Check>
-                <b>Entrada de {brl(r.entrada)}:</b> o banco financia {Math.round(r.prog.ltv * 100)}% do laudo de {brl(i.avaliacao.valor)}. Pode sair do FGTS de quem tem 3 anos de carteira e não tem outro imóvel na região.
+                <b>Entrada de {brl(r.entrada)}:</b> o banco financia {Math.round(r.prog.ltv * 100)}% do laudo de {brl(i.avaliacao.valor)}. Pode sair do FGTS de quem cumpre as regras dele: {REGRA_FGTS_CURTA}.
               </Check>
               <Check>
                 <b>ITBI de {brl(custos.itbi)}</b>, imposto da prefeitura ({i.itbi.pct}%{i.itbi.conferido ? "" : `, estimativa: confirme na prefeitura de ${i.cidade.nome}`}).
@@ -405,7 +405,7 @@ export default async function PaginaImovelDeOuro({ params }: Props) {
             </Secao>
           )}
 
-          <Secao id="selo" intro={<>O selo só sai quando cada item abaixo é conferido. Análise de {dataBr(i.analisadoEm)}.</>}>
+          <Secao id="selo" intro={<>O selo só sai quando cada item abaixo é conferido. Análise de {dataBr(i.analisadoEm)}{i.atualizadoEm && <>; preço e laudo atualizados em {dataBr(i.atualizadoEm)}</>}.</>}>
             <div className="grid items-start gap-8 @3xl:grid-cols-[minmax(0,1fr)_200px]">
               <ul className="divide-y divide-line border-y border-line">
                 {i.selo.map((s) => (
@@ -457,8 +457,8 @@ export default async function PaginaImovelDeOuro({ params }: Props) {
               <ContatoImovel imovelId={i.id} titulo={`${i.titulo}, em ${i.cidade.nome}`} whatsapp={i.whatsapp} />
             </div>
             <p className="text-sm text-muted">
-              A Primeira Chave é conteúdo educativo: não é banco, correspondente nem imobiliária, e não intermedeia a venda. Os números são simulação com as regras de {PARAMS_ATUALIZADOS_EM.split("-").reverse().join("/")}, não aprovação de
-              crédito; quem aprova é o banco, com a sua renda e os documentos. Preço e fotos informados por quem vende; o atendimento pelo WhatsApp é de quem vende; matrícula, averbação e laudo conferidos pela Primeira Chave em {dataBr(i.analisadoEm)}.
+              A Primeira Chave é conteúdo educativo: não é a Caixa, banco, correspondente, imobiliária nem órgão do governo, e não intermedeia a venda. Os números são simulação com
+              as regras de {REGRAS_MES_CURTO}, que podem mudar a qualquer momento, e não são aprovação de crédito; quem aprova é o banco, com a sua renda e os documentos. Preço e fotos informados por quem vende; o atendimento pelo WhatsApp é de quem vende; matrícula, averbação e laudo conferidos pela Primeira Chave em {dataBr(i.analisadoEm)}.
             </p>
           </Secao>
         </div>
@@ -467,7 +467,7 @@ export default async function PaginaImovelDeOuro({ params }: Props) {
         <aside className="hidden 2xl:sticky 2xl:top-24 2xl:flex 2xl:flex-col 2xl:gap-4 2xl:self-start">
           <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border-[1.5px] border-ink bg-surface p-5">
             <Badge tone={aprovado ? "ok" : "warn"} className="self-start">
-              {aprovado ? "Selo João aprova" : "Selo em análise"}
+              {aprovado ? "Selo conferido pelo João" : "Selo em análise"}
             </Badge>
             <p className="text-sm text-ink-2">Matrícula, averbação e laudo conferidos. A casa aceita financiamento pela {i.avaliacao.banco} ou por outros bancos.</p>
             <Button asChild size="lg" variant="mark">

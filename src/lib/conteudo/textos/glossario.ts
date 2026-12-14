@@ -1,3 +1,5 @@
+import { PARAMS } from "../../financiamento/params";
+import { REGRA_BASE_ITBI, REGRA_COTA, REGRA_FGTS_CURTA, REGRAS_MES_CURTO } from "../regras";
 import type { TextoTermo } from "../tipos";
 
 /** Explicação completa de cada termo (a frase curta fica em arvore.ts). */
@@ -7,23 +9,23 @@ export const GLOSSARIO_TEXTOS: Record<string, TextoTermo> = {
       "Antes de liberar o dinheiro, o banco manda um engenheiro vistoriar o imóvel. Ele compara com vendas parecidas na região, olha estado, tamanho e documentação, e chega a um valor: a **avaliação**.",
       "O banco empresta sobre esse valor, não sobre o preço que você combinou. Por isso a avaliação pode aumentar ou diminuir o quanto você precisa de [entrada](g:entrada).",
     ],
-    exemplo: "Casa de R$ 200 mil avaliada em R$ 180 mil: o banco empresta 80% de R$ 180 mil (R$ 144 mil), e você cobre R$ 56 mil em vez de R$ 40 mil.",
+    exemplo: `Casa de R$ 200 mil avaliada em R$ 180 mil: o banco empresta ${PARAMS.mcmvLtv}% de R$ 180 mil (R$ 144 mil), e você cobre R$ 56 mil em vez de R$ 40 mil.`,
     cuidado: "Peça a avaliação antes de pagar qualquer sinal. Veja [o guia da avaliação](#avaliacao-do-imovel).",
   },
   entrada: {
     explicacao: [
       "É a parte do preço que o banco não financia. Em geral, 20% do imóvel, que sai do seu dinheiro guardado ou do [FGTS](g:fgts).",
-      "A entrada não inclui os custos da compra: [ITBI](g:itbi), cartório e taxas são à parte, perto de 5% do imóvel.",
+      "A entrada não inclui os custos da compra: [ITBI](g:itbi), cartório e avaliação são à parte, perto de 5% do imóvel.",
     ],
     exemplo: "Imóvel de R$ 250 mil: entrada de R$ 50 mil + uns R$ 12,5 mil de custos.",
-    cuidado: "Existe um caso em que a entrada zera: quando a avaliação vem 25% acima do preço. Veja [como funciona](#sem-entrada-casa).",
+    cuidado: `Existe um caso em que a entrada pode zerar: quando a avaliação vem 25% acima do preço. ${REGRA_COTA} Veja [como funciona](#sem-entrada-casa).`,
   },
   "cota-de-financiamento": {
     explicacao: [
-      "É o percentual do imóvel que o banco aceita financiar. Na Caixa, até 80% da [avaliação](g:avaliacao), tanto no Minha Casa Minha Vida quanto na linha de mercado ([SBPE](g:sbpe)).",
+      `É o percentual do imóvel que o banco aceita financiar. Na Caixa, pela prática de ${REGRAS_MES_CURTO}, até ${PARAMS.mcmvLtv}% da [avaliação](g:avaliacao), tanto no Minha Casa Minha Vida quanto na linha de mercado ([SBPE](g:sbpe)). Confirme com o banco.`,
       "Os bancos também limitam o empréstimo ao preço de venda: ninguém financia mais do que você vai pagar.",
     ],
-    exemplo: "Avaliação de R$ 300 mil e preço de R$ 280 mil: o banco empresta até R$ 240 mil (80% da avaliação), que é menos que o preço.",
+    exemplo: `Avaliação de R$ 300 mil e preço de R$ 280 mil: o banco empresta até R$ 240 mil (${PARAMS.mcmvLtv}% da avaliação), que é menos que o preço.`,
   },
   "renda-bruta": {
     explicacao: [
@@ -33,7 +35,7 @@ export const GLOSSARIO_TEXTOS: Record<string, TextoTermo> = {
   },
   "comprometimento-de-renda": {
     explicacao: [
-      "É a fatia da [renda bruta](g:renda-bruta) que a parcela pode ocupar. Na Caixa, até 30%.",
+      `É a fatia da [renda bruta](g:renda-bruta) que a parcela pode ocupar. Na Caixa, até ${PARAMS.comp}%.`,
       "Outras parcelas que você já paga (carro, empréstimo, cartão parcelado) entram nessa conta e diminuem o espaço para a casa.",
     ],
     exemplo: "Renda de R$ 6.000: parcela de até R$ 1.800. Se você paga R$ 500 de carro, sobram R$ 1.300 para o imóvel.",
@@ -41,14 +43,14 @@ export const GLOSSARIO_TEXTOS: Record<string, TextoTermo> = {
   itbi: {
     explicacao: [
       "Imposto sobre Transmissão de Bens Imóveis. A prefeitura cobra quando o imóvel muda de dono. A alíquota varia por cidade, em geral entre 2% e 3%.",
-      "A base é o maior valor entre o preço do negócio e o valor que a prefeitura atribui ao imóvel.",
+      REGRA_BASE_ITBI,
     ],
     cuidado: "O FGTS não paga o ITBI. Calcule o valor na [calculadora de ITBI](#calculadora-itbi).",
   },
   fgts: {
     explicacao: [
       "O Fundo de Garantia do Tempo de Serviço, que o empregador deposita todo mês para quem tem carteira assinada.",
-      "Na compra, pode virar parte da [entrada](g:entrada) — se você tiver 3 anos de carteira somados e nenhum imóvel no nome. Depois da compra, pode abater a dívida e pagar parte das parcelas.",
+      `Na compra, pode virar parte da [entrada](g:entrada), se você tiver ${REGRA_FGTS_CURTA}. Depois da compra, pode abater a dívida e pagar parte das parcelas.`,
     ],
     cuidado: "O FGTS não paga [ITBI](g:itbi) nem cartório. Veja [como usar o FGTS](#usar-fgts-comprar).",
   },
@@ -74,7 +76,7 @@ export const GLOSSARIO_TEXTOS: Record<string, TextoTermo> = {
   sac: {
     explicacao: [
       "Sistema de Amortização Constante. Você abate a mesma parte da dívida todo mês, e os juros caem junto com o saldo. A parcela começa mais alta e vai diminuindo.",
-      "No total, paga-se menos juros que na [PRICE](g:price). Mas a primeira parcela precisa caber em 30% da renda.",
+      `No total, paga-se menos juros que na [PRICE](g:price). Mas a primeira parcela precisa caber em ${PARAMS.comp}% da renda.`,
     ],
     cuidado: "Compare os dois em [SAC ou PRICE](#sac-ou-price).",
   },
@@ -118,7 +120,7 @@ export const GLOSSARIO_TEXTOS: Record<string, TextoTermo> = {
   registro: {
     explicacao: [
       "É quando o contrato entra na [matrícula](g:matricula) do imóvel, no Cartório de Registro de Imóveis. Só aí você é dono perante todos.",
-      "No financiamento, o banco só paga o vendedor depois do registro, que precisa ser feito em até 30 dias da assinatura.",
+      "No financiamento, o banco só paga o vendedor depois do registro. O contrato costuma dar 30 dias para levá-lo ao cartório, e o cartório tem até 10 dias depois do protocolo para registrar.",
     ],
   },
   score: {
@@ -143,7 +145,7 @@ export const GLOSSARIO_TEXTOS: Record<string, TextoTermo> = {
   "ganho-de-capital": {
     explicacao: [
       "É o lucro na venda de um imóvel: o preço de venda menos o que você pagou e o que gastou com reformas comprovadas. Sobre esse lucro, a pessoa física paga 15% de imposto (até R$ 5 milhões).",
-      "Há isenções, como para quem vende o único imóvel por até R$ 440 mil ou usa o dinheiro para comprar outro residencial em até 180 dias.",
+      "Há isenções, como para quem vende o único imóvel por até R$ 440 mil, sem outra venda nos últimos 5 anos, ou usa o dinheiro para comprar outro residencial em até 180 dias (essa vale uma vez a cada 5 anos).",
     ],
     cuidado: "Faça uma estimativa na [calculadora](#calculadora-ganho-capital) e confirme com um contador.",
   },

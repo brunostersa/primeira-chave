@@ -33,7 +33,7 @@ export function CalculadoraItbi({ aliquotaPadrao }: { aliquotaPadrao: number }) 
             onChange={(e) => setAliquota(Number(e.target.value) || 0)}
             className="w-32 rounded-xl border-[1.5px] border-ink bg-surface px-4 py-3 font-display text-2xl"
           />
-          <span className="text-sm text-ink-2">A maioria das cidades cobra entre 2% e 3%. Confira no site da prefeitura.</span>
+          <span className="text-sm text-ink-2">A maioria das cidades cobra entre 2% e 3% (Goiânia, 2%; São Paulo, 3%, com 0,5% na parte financiada pelo SFH em imóveis mais baratos). Confira no site da prefeitura.</span>
         </div>
       </div>
       <div className="flex flex-col justify-center gap-1 rounded-xl bg-mark p-5">

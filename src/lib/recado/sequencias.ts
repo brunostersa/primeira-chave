@@ -1,5 +1,6 @@
 import { PARAMS } from "@/lib/financiamento/params";
 import { brl } from "@/lib/format";
+import { REGRAS_MES_CURTO, REGRA_FGTS_CURTA } from "@/lib/conteudo/regras";
 import type { CtaId } from "./ctas";
 import type { IdCard } from "./imagens";
 
@@ -171,7 +172,7 @@ export const FASES: Fase[] = [
         assunto: "Quem pode usar o FGTS para comprar",
         previa: "As regras: tempo de carteira, imóvel e o que ele não paga.",
         paragrafos: [
-          "Para usar o FGTS na compra, é preciso somar 3 anos de carteira assinada (não precisam ser seguidos) e não ter outro imóvel na mesma cidade.",
+          "Para usar o FGTS na compra, é preciso somar 3 anos de carteira assinada (não precisam ser seguidos), não ter financiamento ativo pelo SFH e não ter imóvel residencial na cidade onde mora ou trabalha (nem nas vizinhas).",
           "Ele pode ir para a entrada, para abater o saldo e até para pagar parte das parcelas. Quem tem 3 anos ou mais de FGTS ainda ganha juros um pouco menores no Minha Casa Minha Vida.",
         ],
         link: "usar-fgts-comprar",
@@ -185,7 +186,7 @@ export const FASES: Fase[] = [
         previa: "ITBI e cartório saem do seu bolso, à vista.",
         paragrafos: [
           `Além da entrada, tem o ITBI (o imposto da prefeitura, perto de ${PARAMS.itbi}% do imóvel) e o registro no cartório. Somados, passam fácil de 4% do preço.`,
-          "Esses custos não entram no financiamento e o FGTS não paga. Melhor juntar desde já.",
+          "O FGTS não paga esses custos, e só às vezes o banco aceita incluir o registro no financiamento. Melhor juntar desde já.",
         ],
         link: "custos-compra",
         botao: "Calcular os meus custos",
@@ -198,7 +199,7 @@ export const FASES: Fase[] = [
         previa: "As três condições, e as duas contas que ele nunca paga.",
         paragrafos: [
           "Dá para usar o FGTS em qualquer imóvel? Não.",
-          "Só em imóvel residencial, para você morar, com 3 anos de FGTS somados e sem outro imóvel na mesma cidade. E ele nunca paga o ITBI nem o cartório.",
+          `Só em imóvel residencial, para você morar, e para quem tem ${REGRA_FGTS_CURTA}. E ele nunca paga o ITBI nem o cartório.`,
           "Conferir isso antes evita contar com um dinheiro que não vai entrar.",
         ],
         link: "duvide:fgts-qualquer-imovel",
@@ -405,7 +406,7 @@ export const TRILHA: PassoTrilha[] = [
     paragrafos: [
       "Antes de olhar imóvel, vale ter um número na mão: quanto a sua renda compra.",
       "É ele que separa o imóvel que dá do imóvel que só dá dor de cabeça. E evita se apaixonar pelo apartamento errado.",
-      "O simulador faz essa conta com as regras de hoje da Caixa. Você não precisa se cadastrar.",
+      `O simulador faz essa conta com base nas regras da Caixa de ${REGRAS_MES_CURTO}, que podem mudar. Você não precisa se cadastrar.`,
     ],
     link: "simulador",
     botao: "Simular agora",
@@ -420,7 +421,7 @@ export const TRILHA: PassoTrilha[] = [
     previa: "Três coisas para fazer com o resultado do simulador.",
     paragrafos: [
       "Você simulou, e isso já te coloca na frente de muita gente. Agora, três coisas para fazer com o resultado.",
-      "Primeiro, confira se usou a renda bruta, a do holerite antes dos descontos. Depois, some à entrada os custos da compra, que não entram no financiamento. Por último, veja se o seu FGTS pode ajudar.",
+      "Primeiro, confira se usou a renda bruta, a do holerite antes dos descontos. Depois, some à entrada os custos da compra, que em geral saem do seu bolso. Por último, veja se o seu FGTS pode ajudar.",
       "Eu juntei tudo isso num passo a passo do que arrumar antes de ir ao banco.",
     ],
     link: "preparar-a-casa",

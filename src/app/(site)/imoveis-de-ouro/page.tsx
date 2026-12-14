@@ -1,3 +1,4 @@
+import { AVISO_REGRAS } from "@/lib/conteudo/regras";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CartaoImovel } from "@/components/imoveis/CartaoImovel";
@@ -7,7 +8,7 @@ import { metadadosPagina } from "@/lib/seo";
 
 export const metadata: Metadata = metadadosPagina({
   titulo: "Seleção de imóvel de ouro",
-  descricao: "Poucos imóveis por cidade, cada um com preço, avaliação do banco, entrada, parcela, custos e o checklist do selo João aprova.",
+  descricao: "Poucos imóveis por cidade, cada um com preço, avaliação do banco, entrada, parcela, custos e o checklist do selo conferido pelo João.",
   slug: "/imoveis-de-ouro/",
 });
 
@@ -23,7 +24,7 @@ export default function ImoveisDeOuroPage() {
           Poucos imóveis, <span className="marca-texto font-semibold">explicados como ninguém.</span>
         </h1>
         <p className="text-lg text-ink-2">
-          Cada imóvel da seleção tem a página mais completa que você vai achar sobre ele: preço, avaliação do banco, entrada, parcela no SAC e no PRICE, renda mínima, custos da compra e o checklist do selo João aprova, com o que já foi conferido e o
+          Cada imóvel da seleção tem a página mais completa que você vai achar sobre ele: preço, avaliação do banco, entrada, parcela no SAC e no PRICE, renda mínima, custos da compra e o checklist do selo conferido pelo João, com o que já foi conferido e o
           que falta.
         </p>
       </header>
@@ -42,7 +43,7 @@ export default function ImoveisDeOuroPage() {
         </section>
       ))}
       <p className="text-sm text-muted">
-        A Primeira Chave é conteúdo educativo: não é banco, correspondente nem imobiliária, e não intermedeia a venda. O contato é sempre direto com quem anuncia.
+        A Primeira Chave não é imobiliária e não intermedeia a venda: o contato é sempre direto com quem anuncia. {AVISO_REGRAS}
       </p>
     </article>
   );

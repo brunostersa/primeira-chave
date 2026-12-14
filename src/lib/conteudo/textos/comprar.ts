@@ -1,9 +1,12 @@
+import { PARAMS } from "../../financiamento/params";
+import { brl } from "../../format";
+import { REGRAS_MES, REGRA_BASE_ITBI, REGRA_COTA, REGRA_DESPESAS_NO_FINANCIAMENTO, REGRA_FGTS, REGRA_FGTS_CURTA } from "../regras";
 import type { Texto } from "../tipos";
 
 export const TEXTOS_COMPRAR: Record<string, Texto> = {
   "preparar-a-casa": {
     tituloSeo: "Antes de financiar um imóvel: o que arrumar primeiro",
-    descricao: "Nome limpo, dívidas, reserva e FGTS: o que deixar em ordem antes de pedir o financiamento, para o banco aprovar e você não se apertar.",
+    descricao: "Nome limpo, dívidas, reserva e FGTS: o que deixar em ordem antes de pedir o financiamento, para chegar ao banco preparado e não se apertar.",
     resposta:
       "Quatro coisas, nesta ordem: **nome limpo**, **parcelas atuais sob controle** (elas comem o espaço da parcela da casa), **dinheiro para entrada e custos** (perto de 25% do imóvel) e **saber se o FGTS pode entrar**.",
     secoes: [
@@ -21,9 +24,9 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
                 tipo: "passos",
                 itens: [
                   { titulo: "Confira o CPF", texto: "Registrato e restrições no nome." },
-                  { titulo: "Some as parcelas", texto: "Elas saem dos 30% da renda." },
-                  { titulo: "Junte entrada e custos", texto: "20% de entrada e uns 5% de ITBI e cartório." },
-                  { titulo: "Veja o FGTS", texto: "Com 3 anos de carteira, ele entra na entrada." },
+                  { titulo: "Some as parcelas", texto: `Elas saem dos ${PARAMS.comp}% da renda.` },
+                  { titulo: "Junte entrada e custos", texto: "20% de entrada e uns 5% de ITBI, cartório e avaliação." },
+                  { titulo: "Veja o FGTS", texto: "3 anos de FGTS, sem financiamento SFH nem imóvel na cidade." },
                 ],
               },
             },
@@ -33,14 +36,14 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
       {
         titulo: "1. Confira seu CPF",
         blocos: [
-          { p: "Com restrição no nome, o banco recusa o crédito mesmo com renda boa. Consulte de graça no [Registrato, do Banco Central](#registrato), que mostra todas as dívidas em seu nome, e nos birôs de crédito." },
-          { aviso: { titulo: "Achou dívida esquecida?", texto: "Negocie e guarde o comprovante de quitação. O [score](g:score) não sobe na hora, mas a restrição sai em até 5 dias úteis depois do pagamento." } },
+          { p: "Com restrição no nome, o banco recusa o crédito mesmo com renda boa. Consulte de graça no [Registrato, do Banco Central](#registrato), que mostra seus empréstimos e financiamentos em bancos. Restrições no Serasa ou no SPC, protestos e dívidas com lojas você vê nos sites desses birôs de crédito." },
+          { aviso: { titulo: "Achou dívida esquecida?", texto: "Negocie e guarde o comprovante de quitação. O [score](g:score) não sobe na hora, mas, depois do pagamento, o credor tem até 5 dias úteis para pedir a retirada da restrição." } },
         ],
       },
       {
         titulo: "2. Olhe as parcelas que você já paga",
         blocos: [
-          { p: "O banco aceita até 30% da [renda bruta](g:renda-bruta) para todas as parcelas somadas. Carro, consignado e cartão parcelado entram nessa conta." },
+          { p: `O banco aceita até ${PARAMS.comp}% da [renda bruta](g:renda-bruta) para todas as parcelas somadas. Carro, consignado e cartão parcelado entram nessa conta.` },
           { p: "Por isso, quitar uma parcela pequena antes de financiar pode liberar dezenas de milhares de reais em empréstimo. O [simulador](#simulador) mostra quanto." },
         ],
       },
@@ -55,14 +58,15 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
       {
         titulo: "4. Veja se o FGTS entra",
         blocos: [
-          { p: "Com 3 anos de carteira somados e sem imóvel no nome, o FGTS pode pagar parte da entrada. Veja o saldo no [app FGTS](#consultar-fgts) e o tempo na [Carteira de Trabalho Digital](#carteira-trabalho)." },
+          { p: `O FGTS pode pagar parte da entrada. ${REGRA_FGTS}` },
+          { p: "Veja o saldo no [app FGTS](#consultar-fgts) e o tempo na [Carteira de Trabalho Digital](#carteira-trabalho)." },
         ],
       },
     ],
     faq: [
       { q: "Preciso ter a entrada toda antes de começar?", a: "Não para pedir a aprovação de crédito. Mas antes de assinar, sim: entrada, ITBI e cartório precisam estar disponíveis." },
       { q: "Quanto tempo antes devo me organizar?", a: "O ideal é de 3 a 6 meses: tempo para limpar o nome, quitar parcelas pequenas e juntar a reserva." },
-      { q: "Vale quitar um empréstimo antes de financiar?", a: "Muitas vezes, sim: cada parcela a menos libera espaço nos 30% da renda e aumenta o valor que o banco empresta. Faça a conta no simulador." },
+      { q: "Vale quitar um empréstimo antes de financiar?", a: `Muitas vezes, sim: cada parcela a menos libera espaço nos ${PARAMS.comp}% da renda e aumenta o valor que o banco empresta. Faça a conta no simulador.` },
     ],
   },
 
@@ -70,7 +74,7 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
     tituloSeo: "Como usar o FGTS para comprar imóvel: regras e limites",
     descricao: "Quem pode usar o FGTS na compra do imóvel, em quê pode usar (e em quê não), e como o FGTS ajuda depois, abatendo a dívida.",
     resposta:
-      "Pode usar quem tem **3 anos de carteira somados** e **não tem imóvel residencial** na cidade onde mora ou trabalha. Na compra, o FGTS entra **só na entrada**: não paga [ITBI](g:itbi) nem cartório.",
+      `Pode usar quem tem ${REGRA_FGTS_CURTA}. Na compra, o FGTS entra **só na entrada**: não paga [ITBI](g:itbi) nem cartório.`,
     secoes: [
       {
         titulo: "Onde o FGTS entra (e onde não entra)",
@@ -99,8 +103,9 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
           {
             lista: [
               "Ter pelo menos **3 anos de trabalho com FGTS**, somando todos os empregos (não precisa ser seguido).",
-              "Não ter imóvel residencial no município onde mora ou trabalha, nem financiamento ativo pelo Sistema Financeiro da Habitação.",
-              "Comprar imóvel residencial urbano, para morar, na cidade onde trabalha ou mora.",
+              "Não ter imóvel residencial no município onde mora ou trabalha, nem nos municípios vizinhos ou na mesma região metropolitana.",
+              "Não ter financiamento ativo pelo Sistema Financeiro da Habitação em nenhum lugar do país.",
+              `Comprar imóvel residencial urbano, para morar, na cidade onde trabalha ou mora, avaliado em até ${brl(PARAMS.sfhTeto)}.`,
             ],
           },
         ],
@@ -187,7 +192,7 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
               "**Para a ficha do banco:** telefone, e-mail, escolaridade e, se já tiver conta na Caixa, agência, operação e número.",
             ],
           },
-          { aviso: { titulo: "De onde vem esta lista", texto: "É o que um correspondente Caixa Aqui pede hoje (outubro de 2026). No seu caso podem pedir algo a mais: confirme antes de juntar tudo.", tom: "planta" } },
+          { aviso: { titulo: "De onde vem esta lista", texto: `É uma lista comum pedida pelos bancos e correspondentes em ${REGRAS_MES}. No seu caso podem pedir algo a mais: confirme antes de juntar tudo.`, tom: "planta" } },
         ],
       },
       {
@@ -216,7 +221,7 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
           {
             lista: [
               "**Pessoa física:** identidade, CPF e certidão de estado civil. Se for casado, o cônjuge também assina a venda.",
-              "**Empresa:** contrato social, certidão simplificada da Junta Comercial (de até 180 dias) e os documentos de quem assina por ela.",
+              "**Empresa:** contrato social, certidão simplificada da Junta Comercial recente (o banco diz o prazo) e os documentos de quem assina por ela.",
             ],
           },
           { p: "O lado de quem vende, com prazos e o que o banco confere, está em [documentos para vender](#documentos-vender)." },
@@ -238,7 +243,7 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
     ],
     faq: [
       { q: "Precisa de certidões negativas do vendedor?", a: "Depende do banco e do caso. É comum pedirem certidões de ações e de débitos do vendedor para avaliar o risco do negócio." },
-      { q: "Autônomo ou MEI consegue financiar?", a: "Consegue, se provar a renda com extratos e os papéis do negócio. O que entra em espécie e não passa pela conta não conta para o banco." },
+      { q: "Autônomo ou MEI consegue financiar?", a: "Pode, se provar a renda com extratos e os papéis do negócio. O que entra em espécie e não passa pela conta não conta para o banco." },
       { q: "E se um documento vencer no meio do processo?", a: "O banco pede de novo. Por isso vale juntar tudo perto da entrega, principalmente a matrícula, o comprovante de endereço e os holerites." },
     ],
   },
@@ -262,9 +267,9 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
               esquema: {
                 tipo: "passos",
                 itens: [
-                  { titulo: "Veja o Registrato", texto: "Tudo o que você deve, banco a banco, de graça." },
+                  { titulo: "Veja o Registrato", texto: "Empréstimos e financiamentos em bancos, de graça." },
                   { titulo: "Negocie atrasos", texto: "Dívida vencida é o que mais barra o crédito." },
-                  { titulo: "Quite o pequeno", texto: "Uma parcela a menos libera espaço nos 30% da renda." },
+                  { titulo: "Quite o pequeno", texto: `Uma parcela a menos libera espaço nos ${PARAMS.comp}% da renda.` },
                   { titulo: "Organize a renda", texto: "Holerites, extratos e imposto de renda em dia." },
                 ],
               },
@@ -343,7 +348,7 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
               cabecalho: ["Motivo", "O que fazer"],
               linhas: [
                 ["Restrição no CPF", "Negocie e quite; confira no [Registrato](#registrato)."],
-                ["[Comprometimento de renda](g:comprometimento-de-renda) acima de 30%", "Quite parcelas pequenas ou some a renda de outra pessoa."],
+                [`[Comprometimento de renda](g:comprometimento-de-renda) acima de ${PARAMS.comp}%`, "Quite parcelas pequenas ou some a renda de outra pessoa."],
                 ["Renda informal sem comprovação", "Organize extratos, declare imposto de renda, formalize como MEI."],
                 ["Imóvel com problema na documentação", "Peça a [matrícula](#certidao-matricula) e veja os [ônus](g:onus)."],
                 ["Avaliação abaixo do preço", "Renegocie o preço ou cubra a diferença. Veja [avaliação do imóvel](#avaliacao-do-imovel)."],
@@ -390,10 +395,10 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
                   { valor: "5–15 dias", rotulo: "para a aprovação do crédito" },
                   { valor: "7–15 dias", rotulo: "para a avaliação do imóvel" },
                   { valor: "1 dia", rotulo: "para assinar o contrato" },
-                  { valor: "até 30 dias", rotulo: "para o registro no cartório", tom: "mark" },
+                  { valor: "até 40 dias", rotulo: "para levar ao cartório (30) e registrar (10)", tom: "mark" },
                 ],
               },
-              legenda: "Prazos médios. Documento incompleto e pendência na matrícula são os maiores atrasos.",
+              legenda: "Prazos médios; a análise jurídica (15 a 30 dias) corre junto com a avaliação. O contrato costuma dar 30 dias para levar ao cartório, e o cartório tem até 10 dias depois do protocolo para registrar. Documento incompleto e pendência na matrícula são os maiores atrasos.",
             },
           },
         ],
@@ -413,15 +418,15 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
         ],
       },
     ],
-    faq: [{ q: "O vendedor recebe quando?", a: "Depois do registro do contrato no cartório, que precisa sair em até 30 dias da assinatura." },
+    faq: [{ q: "O vendedor recebe quando?", a: "Depois do registro do contrato no cartório. O contrato costuma dar 30 dias para você levá-lo ao cartório, e o cartório tem até 10 dias depois do protocolo para registrar." },
       { q: "Quanto tempo vale a aprovação de crédito?", a: "A aprovação tem validade definida pelo banco. Se vencer antes de você achar o imóvel, é preciso atualizar a análise." },
     ],
   },
 
   "sem-entrada-apartamento": {
     tituloSeo: "Dá pra financiar apartamento sem entrada? A regra da avaliação",
-    descricao: "Dá pra financiar apartamento sem entrada? Sim, se o banco avaliar o imóvel 25% acima do preço. Veja a regra, a conta e os cuidados.",
-    resposta: "Dá para financiar apartamento sem entrada pela mesma regra da casa: o banco empresta até 80% da [avaliação](g:avaliacao), sem passar do preço. Se a avaliação vier **25% acima do preço**, a [entrada](g:entrada) zera — mas ITBI e cartório continuam.",
+    descricao: "Dá pra financiar apartamento sem entrada? Na Caixa, pode dar, se o imóvel for avaliado 25% acima do preço. Veja a regra, a conta e os cuidados.",
+    resposta: `Pode dar para financiar apartamento sem entrada pela mesma regra da casa. ${REGRA_COTA} Se a [avaliação](g:avaliacao) vier **25% acima do preço**, a [entrada](g:entrada) pode zerar, mas ITBI e cartório continuam.`,
     secoes: [
       {
         titulo: "A conta em uma imagem",
@@ -432,16 +437,16 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
               alt: "Como financiar apartamento sem entrada: apartamento de R$ 240 mil avaliado em R$ 300 mil, o banco financia o preço inteiro e você paga só ITBI e cartório",
               etiqueta: "Apartamento sem entrada",
               titulo: "Avaliado 25% acima,",
-              destaque: "entrada zero.",
+              destaque: "a entrada pode zerar.",
               esquema: {
                 tipo: "divisao",
                 total: "preço R$ 240 mil · avaliação R$ 300 mil",
                 partes: [
-                  { rotulo: "o banco financia 80% da avaliação = o preço inteiro", valor: 240000, texto: "R$ 240 mil", tom: "planta" },
+                  { rotulo: `o banco financia ${PARAMS.mcmvLtv}% da avaliação = o preço inteiro`, valor: 240000, texto: "R$ 240 mil", tom: "planta" },
                   { rotulo: "ITBI e cartório, do seu bolso", valor: 12000, texto: "R$ 12 mil", tom: "mark" },
                 ],
               },
-              legenda: "80% de R$ 300 mil são R$ 240 mil: o preço inteiro. A renda ainda precisa aguentar a parcela.",
+              legenda: `${PARAMS.mcmvLtv}% de R$ 300 mil são R$ 240 mil: o preço inteiro. É a prática da Caixa em ${REGRAS_MES}; confirme com o banco. A renda ainda precisa aguentar a parcela.`,
             },
           },
         ],
@@ -476,9 +481,9 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
         ],
       },
     ],
-    faq: [{ q: "O condomínio entra nos 30% da renda?", a: "Não na conta do banco, mas entra no seu bolso todo mês. Inclua ele no seu orçamento." },
+    faq: [{ q: `O condomínio entra nos ${PARAMS.comp}% da renda?`, a: "Não na conta do banco, mas entra no seu bolso todo mês. Inclua ele no seu orçamento." },
       { q: "Funciona com apartamento na planta?", a: "Em geral não: na planta você paga a construtora durante a obra. A regra da avaliação vale para o imóvel pronto financiado." },
-      { q: "A renda precisa aguentar a parcela maior?", a: "Sim. Sem entrada, você financia mais, e a parcela tem de caber em 30% da renda." },
+      { q: "A renda precisa aguentar a parcela maior?", a: `Sim. Sem entrada, você financia mais, e a parcela tem de caber em ${PARAMS.comp}% da renda.` },
     ],
   },
 
@@ -486,7 +491,7 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
     tituloSeo: "Avaliação do imóvel pela Caixa: quem faz, quem paga e o que muda",
     h1: "Avaliação do imóvel pela Caixa: quem faz, quem paga e o que muda",
     descricao: "Como funciona a avaliação do imóvel pela Caixa no financiamento: quem faz, quem paga, quanto demora e o que muda se vier abaixo ou acima do preço.",
-    resposta: "Na avaliação do imóvel pela Caixa, um engenheiro vistoria o imóvel e define o valor de [avaliação](g:avaliacao). **Quem compra paga a tarifa.** O banco empresta até 80% desse valor: abaixo do preço, você cobre a diferença; acima, a entrada diminui.",
+    resposta: `Na avaliação do imóvel pela Caixa, um engenheiro vistoria o imóvel e define o valor de [avaliação](g:avaliacao). **Quem compra paga a tarifa.** Na Caixa, pela prática de ${REGRAS_MES}, o banco empresta até ${PARAMS.mcmvLtv}% desse valor, sem passar do preço: abaixo do preço, você cobre a diferença; acima, a entrada pode diminuir. Confirme com o banco.`,
     secoes: [
       {
         titulo: "Abaixo ou acima: o que muda no seu bolso",
@@ -502,7 +507,7 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
                 tipo: "comparar",
                 colunas: [
                   { titulo: "Abaixo do preço", tom: "bad", itens: ["Banco empresta menos", "Você cobre a diferença", "Hora de renegociar o preço"] },
-                  { titulo: "Acima do preço", tom: "mark", itens: ["A entrada diminui", "25% acima: entrada zero", "A renda precisa aguentar"] },
+                  { titulo: "Acima do preço", tom: "mark", itens: ["A entrada pode diminuir", "25% acima: pode zerar (Caixa)", "A renda precisa aguentar"] },
                 ],
               },
             },
@@ -514,7 +519,7 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
         blocos: [
           {
             passos: [
-              { titulo: "Você paga a tarifa de avaliação", texto: "Cobrada pelo banco, conforme a tabela de tarifas dele." },
+              { titulo: "Você paga a tarifa de avaliação", texto: "O valor real segue a tabela de tarifas do banco. O simulador mostra só uma estimativa." },
               { titulo: "O engenheiro vistoria", texto: "Mede, fotografa, compara com vendas parecidas na região." },
               { titulo: "Sai o laudo", texto: "Com o valor e eventuais problemas. Leva de 7 a 15 dias." },
             ],
@@ -534,7 +539,7 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
               ],
             },
           },
-          { p: "Avaliação acima do preço é o caminho do [financiamento sem entrada](#sem-entrada-casa)." },
+          { p: `Avaliação acima do preço é o caminho do [financiamento sem entrada](#sem-entrada-casa). ${REGRA_COTA}` },
         ],
       },
       {
@@ -543,7 +548,6 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
       },
     ],
     faq: [
-      { q: "Posso contestar a avaliação?", a: "Pode pedir revisão com argumentos (vendas parecidas, reformas). Não há garantia de mudança." },
       { q: "A avaliação vale para sempre?", a: "Não. O laudo tem validade limitada; se o negócio demorar, pode ser preciso refazer." },
       { q: "Dá para contestar a avaliação?", a: "Dá para pedir revisão com argumentos, como vendas parecidas na região, mas a decisão final é do banco." },
       { q: "A avaliação é feita antes ou depois do sinal?", a: "O ideal é antes: peça a avaliação e só pague sinal com o laudo na mão." },
@@ -552,8 +556,8 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
 
   "registro-do-imovel": {
     tituloSeo: "Registro do imóvel, ITBI e chaves: o que vem depois",
-    descricao: "Depois de assinar o contrato: pagar o ITBI, registrar no cartório em até 30 dias e receber as chaves. O passo a passo e os custos.",
-    resposta: "Depois da assinatura você paga o [ITBI](g:itbi), leva o contrato ao Cartório de Registro de Imóveis (prazo de **30 dias**) e, com o [registro](g:registro) feito, o banco paga o vendedor e a chave é sua.",
+    descricao: "Depois de assinar o contrato: pagar o ITBI, levar ao cartório no prazo do contrato e receber as chaves. O passo a passo e os custos.",
+    resposta: "Depois da assinatura você paga o [ITBI](g:itbi), leva o contrato ao Cartório de Registro de Imóveis (o contrato costuma dar **30 dias**; o cartório tem até 10 dias depois do protocolo para registrar) e, com o [registro](g:registro) feito, o banco paga o vendedor e a chave é sua.",
     secoes: [
       {
         titulo: "Da assinatura à chave",
@@ -561,7 +565,7 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
           {
             figura: {
               id: "da-assinatura-a-chave",
-              alt: "Registro do imóvel depois da assinatura: pagar o ITBI, registrar no cartório em até 30 dias e o banco liberar o dinheiro ao vendedor",
+              alt: "Registro do imóvel depois da assinatura: pagar o ITBI, levar ao cartório em até 30 dias e o banco liberar o dinheiro ao vendedor",
               etiqueta: "Registro do imóvel",
               titulo: "Sem registro,",
               destaque: "a chave não é sua.",
@@ -575,7 +579,7 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
                 ],
                 trechos: [
                   { rotulo: "pague o ITBI", tom: "mark" },
-                  { rotulo: "até 30 dias", tom: "planta" },
+                  { rotulo: "30 dias + até 10", tom: "planta" },
                   { rotulo: "liberação", tom: "planta" },
                 ],
               },
@@ -588,8 +592,8 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
         blocos: [
           {
             passos: [
-              { titulo: "Pague o ITBI", texto: "Na prefeitura, sobre o maior valor entre o preço e o valor venal. Calcule na [calculadora de ITBI](#calculadora-itbi)." },
-              { titulo: "Registre o contrato", texto: "No Cartório de Registro de Imóveis da região, em até 30 dias da assinatura." },
+              { titulo: "Pague o ITBI", texto: `Na prefeitura. ${REGRA_BASE_ITBI} Calcule na [calculadora de ITBI](#calculadora-itbi).` },
+              { titulo: "Registre o contrato", texto: "No Cartório de Registro de Imóveis da região, no prazo do contrato (em geral, 30 dias da assinatura). Depois do protocolo, o cartório tem até 10 dias para registrar." },
               { titulo: "O banco paga o vendedor", texto: "Depois de conferir o registro na matrícula." },
               { titulo: "Chaves", texto: "Combinadas com o vendedor, em geral após o pagamento." },
             ],
@@ -600,13 +604,13 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
         titulo: "Quanto custa",
         blocos: [
           { calculo: "custos-da-compra" },
-          { p: "Primeiro imóvel financiado tem desconto nos emolumentos do cartório: veja [se você tem direito](#primeiro-imovel-desconto)." },
+          { p: "Na 1ª compra residencial financiada pelo SFH, há 50% de desconto nos emolumentos do cartório: veja [se você tem direito](#primeiro-imovel-desconto)." },
         ],
       },
     ],
     faq: [{ q: "Preciso de escritura?", a: "No financiamento bancário, o contrato do banco já tem força de escritura. O que falta é o registro." },
       { q: "O vendedor recebe antes do registro?", a: "Não. O banco libera o dinheiro ao vendedor depois que o contrato é registrado na matrícula." },
-      { q: "O registro pode entrar no financiamento?", a: "Em alguns casos o banco permite incluir custos de cartório. Pergunte no momento da contratação." },
+      { q: "O registro pode entrar no financiamento?", a: REGRA_DESPESAS_NO_FINANCIAMENTO },
     ],
   },
 
@@ -708,7 +712,7 @@ export const TEXTOS_COMPRAR: Record<string, Texto> = {
     ],
     faq: [{ q: "Vale mais abater ou deixar o FGTS rendendo?", a: "Em geral, abater: os juros do financiamento costumam ser bem maiores que o rendimento do FGTS." },
       { q: "De quanto em quanto tempo posso usar o FGTS para amortizar?", a: "Para abater ou quitar o saldo, em geral a cada 2 anos no mesmo contrato." },
-      { q: "Quem não tem 3 anos de FGTS pode amortizar?", a: "A regra dos 3 anos de trabalho com FGTS também vale para amortizar. Confira o seu tempo na Carteira de Trabalho Digital." },
+      { q: "Quem não tem 3 anos de FGTS pode amortizar?", a: "Não. Os 3 anos de trabalho com FGTS também valem para amortizar, e o banco confere as outras condições do FGTS no pedido. Confira o seu tempo na Carteira de Trabalho Digital." },
     ],
   },
 };

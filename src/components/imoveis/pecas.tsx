@@ -5,7 +5,7 @@ import { brl } from "@/lib/format";
 
 /** Carimbo do selo: círculo com o texto em volta e o João-de-barro no meio. */
 export function Carimbo({ aprovado, className }: { aprovado: boolean; className?: string }) {
-  const texto = aprovado ? "JOÃO APROVA · PRIMEIRA CHAVE · JOÃO APROVA · PRIMEIRA CHAVE · " : "EM ANÁLISE · PRIMEIRA CHAVE · EM ANÁLISE · PRIMEIRA CHAVE · ";
+  const texto = aprovado ? "CONFERIDO PELO JOÃO · CONFERIDO PELO JOÃO · " : "EM ANÁLISE · PRIMEIRA CHAVE · EM ANÁLISE · PRIMEIRA CHAVE · ";
   return (
     <div className={cn("relative aspect-square w-36 -rotate-[10deg] rounded-full border-[3px] border-ink bg-mark shadow-[6px_6px_0_var(--ink)]", className)}>
       <svg viewBox="0 0 200 200" className="absolute inset-0 size-full" aria-hidden>
@@ -17,7 +17,7 @@ export function Carimbo({ aprovado, className }: { aprovado: boolean; className?
           <textPath href="#carimbo-volta">{texto}</textPath>
         </text>
       </svg>
-      <JoaoDeBarro pose={aprovado ? "comemora" : "parado"} carga={aprovado ? "chave" : null} humor={aprovado ? "feliz" : "curioso"} className="absolute inset-[24%]" titulo={aprovado ? "Selo João aprova" : "Selo em análise"} />
+      <JoaoDeBarro pose={aprovado ? "comemora" : "parado"} carga={aprovado ? "chave" : null} humor={aprovado ? "feliz" : "curioso"} className="absolute inset-[24%]" titulo={aprovado ? "Selo conferido pelo João" : "Selo em análise"} />
     </div>
   );
 }

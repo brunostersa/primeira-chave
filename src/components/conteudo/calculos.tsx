@@ -1,3 +1,4 @@
+import { REGRAS_MES_CURTO } from "@/lib/conteudo/regras";
 import type { ReactNode } from "react";
 import { Simulador } from "@/components/simulador/Simulador";
 import { PARAMS } from "@/lib/financiamento/params";
@@ -54,7 +55,7 @@ function FaixasMcmv() {
         return [
           `Faixa ${f.faixa}`,
           anterior ? `${brl(anterior + 0.01).replace(",00", "")} a ${brl(f.rendaAte)}` : `até ${brl(f.rendaAte)}`,
-          f.faixa <= 2 ? `${brl(f.tetoImovel)} a R$ 275.000*` : brl(f.tetoImovel),
+          f.faixa <= 2 ? `a partir de ${brl(f.tetoImovel)}*` : brl(f.tetoImovel),
           `${pct(efetiva(f.juros))} efetivos`,
         ];
       })}
@@ -81,7 +82,7 @@ function CustosDaCompra() {
   const p = PARAMS;
   return (
     <Tabela
-      cabecalho={["Imóvel de", `ITBI (~${p.itbi}%)`, `Cartório (~${p.cartorio}%)`, `Avaliação e taxas (~${p.avaliacao}%)`, "Total"]}
+      cabecalho={["Imóvel de", `ITBI (~${p.itbi}%)`, `Cartório (~${p.cartorio}%)`, `Avaliação (estimativa, ~${p.avaliacao}%)`, "Total"]}
       destaque={4}
       linhas={valores.map((v) => [
         brl(v),
@@ -121,7 +122,7 @@ function SacXPrice() {
   const P = 200_000;
   const V = 250_000;
   const i = PARAMS.faixas[2].juros / 100 / 12;
-  const n = 420;
+  const n = PARAMS.prazoMax;
   const mip = mipRate(31);
   const dfi = PARAMS.dfi / 100;
   const price = tabela(P, i, n, V, "price", mip, dfi, PARAMS.taxaAdm);
@@ -148,7 +149,7 @@ function Prazos() {
         ["Avaliação do imóvel", "7 a 15 dias", "Um engenheiro vistoria e emite o laudo."],
         ["Análise jurídica", "15 a 30 dias", "Documentos do imóvel e do vendedor."],
         ["Assinatura do contrato", "1 dia", "Comprador e vendedor assinam no banco."],
-        ["Registro no cartório", "até 30 dias", "Depois do registro, o banco paga o vendedor."],
+        ["Registro no cartório", "30 dias para levar + até 10 do cartório", "Depois do registro, o banco paga o vendedor."],
       ]}
     />
   );
@@ -160,7 +161,7 @@ export function Calculo({ nome }: { nome: NomeCalculo }) {
       return (
         <div className="flex flex-col gap-2">
           <FaixasMcmv />
-          <p className="text-sm text-muted">* Nas faixas 1 e 2, o teto varia de R$ 210 mil a R$ 275 mil conforme o município. Juros sem desconto de cotista do FGTS.</p>
+          <p className="text-sm text-muted">* Nas faixas 1 e 2, o teto depende do tamanho da cidade e pode passar disso nas cidades maiores; o simulador usa o menor valor porque não sabe a sua cidade. Juros sem desconto de cotista do FGTS, no topo de cada faixa: dentro dela, quem ganha menos paga menos. Regras de {REGRAS_MES_CURTO}, que podem mudar.</p>
         </div>
       );
     case "renda-por-valor":

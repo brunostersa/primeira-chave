@@ -1,3 +1,4 @@
+import { AVISO_REGRAS_CURTO } from "@/lib/conteudo/regras";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
@@ -23,7 +24,6 @@ import { SITE } from "@/lib/site-config";
 
 export { Aviso, LinkNo, Secao, Termo, type Pergunta } from "./pecas";
 
-const mes = (ym: string) => new Date(`${ym}-01T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
 
 export function Guia({
   id,
@@ -85,7 +85,7 @@ export function Guia({
             <h1 className="font-display text-[clamp(34px,5.4vw,58px)] font-light leading-[1.02]">{h1 ?? n.titulo}</h1>
             <p className="text-lg text-ink-2">{n.resumo}</p>
             {n.tipo !== "atalho" && n.tipo !== "modelo" && (
-              <p className="font-mono text-xs text-muted">Regras de {mes(PARAMS_ATUALIZADOS_EM)} · conferidas no simulador da Caixa</p>
+              <p className="font-mono text-xs text-muted">{AVISO_REGRAS_CURTO} Não somos a Caixa nem o governo.</p>
             )}
           </div>
           <TopoDaPagina id={n.id} ilustracao={n.ilustracao} className="max-w-md justify-self-center" />

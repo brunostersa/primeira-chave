@@ -1,6 +1,8 @@
 import { rendaMinimaPara } from "../../financiamento/engine";
 import { PARAMS } from "../../financiamento/params";
-import { brl } from "../../format";
+import { custosDaCompra } from "../../financiamento/custos";
+import { brl, pct } from "../../format";
+import { REGRA_BASE_ITBI, REGRA_COTA, REGRA_DESPESAS_NO_FINANCIAMENTO, REGRA_FGTS_CURTA, REGRAS_ANO, REGRAS_MES, REGRAS_MES_CURTO } from "../regras";
 import type { Texto } from "../tipos";
 
 // Renda para o imóvel de 300 mil, a busca mais feita: sai do motor validado, como a tabela.
@@ -8,25 +10,39 @@ const r300 = rendaMinimaPara(300000)!;
 const mil = (v: number) => `R$ ${Math.round(v / 1000)} mil`;
 const custos300 = (300000 * (PARAMS.itbi + PARAMS.cartorio + PARAMS.avaliacao)) / 100;
 // Renda mínima para cada valor de imóvel, pelo motor validado (pessoa de 30 anos, sem dívidas).
+// Custos de um imóvel de R$ 300 mil com R$ 240 mil financiados, pelas tabelas de SP e GO do motor.
+const custosUf = (uf: "SP" | "GO", itbiPct: number) => custosDaCompra({ uf, valor: 300000, financiado: 240000, itbiPct, primeiroImovelSfh: false });
+const mil1 = (v: number) => `R$ ${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`;
+const regSp = custosUf("SP", 2).registro;
+const regGo = custosUf("GO", 2).registro;
+const totais300 = (["SP", "GO"] as const).flatMap((uf) => [2, 3].map((i) => custosUf(uf, i).total));
+const totalMin = Math.min(...totais300);
+const totalMax = Math.max(...totais300);
+// SBPE: a Caixa mostra os juros efetivos ao ano.
+const efetivo = (nominal: number) => ((1 + nominal / 1200) ** 12 - 1) * 100;
+const rendaMax = PARAMS.faixas[PARAMS.faixas.length - 1].rendaAte;
 const rendasPorValor = [150000, 200000, 300000, 400000, 500000].map((v) => ({ v, r: rendaMinimaPara(v)! }));
+
+/** "80 anos e 6 meses", de PARAMS.idadeLimite. */
+const idadeTexto = `${Math.floor(PARAMS.idadeLimite)} anos${PARAMS.idadeLimite % 1 ? ` e ${Math.round((PARAMS.idadeLimite % 1) * 12)} meses` : ""}`;
 
 export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
   // Lido pela página própria do simulador (fora da rota única): regras e perguntas abaixo da ferramenta.
   simulador: {
-    tituloSeo: "Simulador de financiamento: regras da Caixa Habitação",
-    h1: "Simulador de financiamento com as regras da Caixa Habitação",
-    descricao: "Simulador de financiamento grátis com as regras da Caixa Habitação, conferidas em 2026: sua faixa do Minha Casa Minha Vida, a parcela e a entrada.",
-    resposta: "Este simulador usa **as mesmas regras do simulador da Caixa Habitação**, conferidas em outubro de 2026 em seis perfis de renda — e explica cada número: por que essa faixa, de onde vem a parcela, quanto falta de [entrada](g:entrada). Não é o simulador oficial: é a mesma conta, em português claro.",
+    tituloSeo: "Simulador de financiamento com base nas regras da Caixa e do MCMV",
+    h1: "Simulador de financiamento com base nas regras da Caixa e do MCMV",
+    descricao: `Simulador de financiamento grátis com base nas regras da Caixa e do MCMV de ${REGRAS_MES_CURTO}: sua faixa do Minha Casa Minha Vida, a parcela e a entrada.`,
+    resposta: `Este simulador de financiamento usa **as regras públicas da Caixa e do Minha Casa Minha Vida vigentes em ${REGRAS_MES}**, que podem mudar. Não é o simulador oficial nem aprovação de crédito: é uma estimativa educativa. E explica cada número: por que essa faixa, de onde vem a parcela, quanto falta de [entrada](g:entrada).`,
     secoes: [
       {
-        titulo: "Como o simulador da Caixa Habitação calcula",
+        titulo: "Como o simulador calcula",
         blocos: [
           { p: "A conta tem quatro travas, e o resultado é sempre a **menor** delas. Por isso duas pessoas com a mesma renda podem ter resultados diferentes: a idade muda o prazo, e uma parcela de carro muda o quanto sobra para a casa." },
           {
             figura: {
               id: "quatro-travas",
-              alt: "As quatro travas do simulador de financiamento da Caixa Habitação: 30% da renda, faixa de juros, prazo pela idade e 80% da avaliação",
-              etiqueta: "Como a Caixa calcula",
+              alt: "As quatro travas do financiamento pelas regras da Caixa: 30% da renda, faixa de juros, prazo pela idade e 80% da avaliação",
+              etiqueta: "Como o simulador calcula",
               titulo: "Quatro travas,",
               destaque: "vale a menor.",
               esquema: {
@@ -34,8 +50,8 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
                 itens: [
                   { titulo: "30% da renda", texto: "A parcela cabe em 30% da renda bruta, já tirando outras dívidas." },
                   { titulo: "Faixa e juros", texto: "A renda define a faixa do programa, os juros e o teto do imóvel." },
-                  { titulo: "Prazo pela idade", texto: "Até 420 meses, e idade + prazo até 80 anos e meio." },
-                  { titulo: "80% da avaliação", texto: "O banco empresta até 80% do valor avaliado, sem passar do preço." },
+                  { titulo: "Prazo pela idade", texto: `Até ${PARAMS.prazoMax} meses, e idade + prazo até ${idadeTexto}.` },
+                  { titulo: `${PARAMS.mcmvLtv}% da avaliação`, texto: `Na Caixa, pela prática de ${REGRAS_MES_CURTO}, até ${PARAMS.mcmvLtv}% do valor avaliado, sem passar do preço.` },
                 ],
               },
               legenda: "A parcela máxima, o prazo e os juros dizem quanto a renda aguenta; a avaliação diz quanto o imóvel aguenta.",
@@ -51,15 +67,15 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
         ],
       },
       {
-        titulo: "As regras que a Caixa usa",
+        titulo: `As regras da Caixa usadas aqui (${REGRAS_MES_CURTO})`,
         blocos: [
           { calculo: "faixas-mcmv" },
           {
             lista: [
               "Parcela de até **30% da [renda bruta](g:renda-bruta)**.",
-              "Até **80% da [avaliação](g:avaliacao)**, sem passar do preço.",
-              "Prazo de até 420 meses, com idade + prazo até 80 anos e 6 meses.",
-              "Acima de R$ 13 mil de renda, linha de mercado ([SBPE](g:sbpe)) com 11,49% a.a. efetivos, em SAC.",
+              REGRA_COTA,
+              `Prazo de até ${PARAMS.prazoMax} meses, com idade + prazo até ${idadeTexto}.`,
+              `Acima de ${brl(rendaMax)} de renda, linha de mercado ([SBPE](g:sbpe)) com ${pct(efetivo(PARAMS.sbpeJuros), 2)} a.a. efetivos, em SAC.`,
             ],
           },
         ],
@@ -70,7 +86,7 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
           {
             figura: {
               id: "imovel-300-mil",
-              alt: "Divisão do pagamento de um imóvel de R$ 300 mil no financiamento: 80% financiado pelo banco, 20% de entrada e cerca de 5% de ITBI e cartório",
+              alt: "Divisão do pagamento de um imóvel de R$ 300 mil no financiamento: 80% financiado pelo banco, 20% de entrada e cerca de 5% de ITBI, cartório e avaliação",
               etiqueta: "Exemplo: imóvel de R$ 300 mil",
               titulo: "Quem paga",
               destaque: "cada parte.",
@@ -80,14 +96,14 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
                 partes: [
                   { rotulo: "o banco financia (80%)", valor: 240000, texto: mil(240000), tom: "planta" },
                   { rotulo: "entrada: seu dinheiro ou FGTS", valor: 60000, texto: mil(60000), tom: "mark" },
-                  { rotulo: "ITBI e cartório", valor: custos300, texto: mil(custos300), tom: "ink" },
+                  { rotulo: "ITBI, cartório e avaliação", valor: custos300, texto: mil(custos300), tom: "ink" },
                 ],
               },
-              legenda: `Do seu bolso saem ${mil(60000 + custos300)} na compra; o resto vira parcela. Pelas regras de 2026, esse imóvel pede renda a partir de ${brl(r300.renda)} (${r300.programa.curto}).`,
+              legenda: `Do seu bolso saem ${mil(60000 + custos300)} na compra; o resto vira parcela. Pelas regras de ${REGRAS_MES_CURTO}, a estimativa de renda para esse imóvel é a partir de ${brl(r300.renda)} (${r300.programa.curto}).`,
             },
           },
-          { p: `Para esse imóvel, a primeira parcela fica perto de **${brl(r300.parcela)}** (${r300.programa.curto}). A [entrada](g:entrada) pode vir do FGTS, e há um caso em que ela zera: quando o banco avalia o imóvel **25% acima do preço**. Veja [o segredo da avaliação](#sem-entrada-casa).` },
-          { aviso: { titulo: "ITBI e cartório não entram no financiamento", texto: "Separe perto de 5% do valor do imóvel para o [ITBI](g:itbi), o registro e a avaliação. O FGTS também não paga esses custos.", tom: "mark" } },
+          { p: `Para esse imóvel, a primeira parcela fica perto de **${brl(r300.parcela)}** (${r300.programa.curto}). A [entrada](g:entrada) pode vir do FGTS, e há um caso em que ela pode zerar: na Caixa, pela prática de ${REGRAS_MES_CURTO}, quando o banco avalia o imóvel **25% acima do preço**, ele pode financiar o preço inteiro, se a renda aguentar (confirme com o banco). Veja [o segredo da avaliação](#sem-entrada-casa).` },
+          { aviso: { titulo: "Separe dinheiro para ITBI e cartório", texto: `Separe perto de 5% do valor do imóvel para o [ITBI](g:itbi), o registro e a avaliação. O FGTS não paga esses custos. ${REGRA_DESPESAS_NO_FINANCIAMENTO}`, tom: "mark" } },
         ],
       },
       {
@@ -108,7 +124,7 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
           {
             lista: [
               "**A avaliação real do imóvel**: se vier abaixo do preço, o banco empresta menos. Veja [como funciona a avaliação](#avaliacao-do-imovel).",
-              "**O seu histórico**: dívidas em atraso e restrições no nome pesam mais que o [score](g:score). Confira tudo no [Registrato](#registrato).",
+              "**O seu histórico**: dívidas em atraso e restrições no nome pesam mais que o [score](g:score). Confira os empréstimos no [Registrato](#registrato) e as restrições no Serasa e no SPC.",
               "**Os seguros e a TR** da apólice do contrato mudam alguns reais na parcela.",
               "**Renda difícil de comprovar** (autônomo, informal) pode exigir extratos e declaração do imposto de renda.",
             ],
@@ -122,17 +138,17 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
       { q: "Por que meu resultado é diferente no banco?", a: "O banco considera seu histórico, a avaliação real do imóvel, a TR e os seguros da apólice. Aqui usamos as regras médias." },
       { q: "Serve para o Minha Casa Minha Vida?", a: "Sim. O simulador descobre sua faixa pela renda e já usa os juros e o teto de imóvel dela." },
       { q: "A simulação é aprovação?", a: "Não. É uma estimativa educativa; a aprovação depende da análise do banco." },
-      { q: "Qual o prazo máximo do financiamento na Caixa?", a: "Até 420 meses (35 anos), desde que a sua idade mais o prazo não passem de 80 anos e 6 meses." },
+      { q: "Qual o prazo máximo do financiamento na Caixa?", a: `Até ${PARAMS.prazoMax} meses (${PARAMS.prazoMax / 12} anos), desde que a sua idade mais o prazo não passem de ${idadeTexto}. É a regra da Caixa de ${REGRAS_MES_CURTO}, que pode mudar.` },
       { q: "Precisa de cadastro para simular?", a: "Aqui, não: são 4 perguntas rápidas, sem CPF e sem cadastro. No banco, a simulação oficial e a análise de crédito pedem os seus dados." },
-      { q: "Dá para simular financiamento sem entrada?", a: "Dá: informe o preço e a avaliação esperada. Se o banco avaliar o imóvel 25% ou mais acima do preço, ele financia o valor inteiro, e você paga só ITBI e cartório." },
-      { q: "O simulador considera o FGTS?", a: "Sim. Com 3 anos de carteira assinada, o saldo pode entrar na entrada, e quem tem esse tempo de FGTS ganha juros um pouco menores nas faixas 1 a 3 do Minha Casa Minha Vida." },
+      { q: "Dá para simular financiamento sem entrada?", a: `Dá: informe o preço e a avaliação esperada. Na Caixa, pela prática de ${REGRAS_MES_CURTO}, se o banco avaliar o imóvel 25% ou mais acima do preço, ele pode financiar o preço inteiro, se a renda aguentar. Você ainda paga ITBI, cartório e a tarifa de avaliação. Confirme com o banco.` },
+      { q: "O simulador considera o FGTS?", a: `Sim. Com ${REGRA_FGTS_CURTA}, o saldo pode entrar na entrada. E quem tem 3 anos de FGTS tem juros um pouco menores nas faixas 1 a 3 do Minha Casa Minha Vida.` },
     ],
   },
 
   "calculadora-itbi": {
     tituloSeo: "Calculadora de ITBI: quanto você paga na compra do imóvel",
     descricao: "Calcule o ITBI da compra do imóvel com a alíquota da sua cidade: a base de cálculo, quem paga, quando pagar e os descontos para o primeiro imóvel.",
-    resposta: "O [ITBI](g:itbi) é o **valor do imóvel × a alíquota da sua cidade** (em geral de 2% a 3%). A base é o **maior** entre o preço e o valor que a prefeitura atribui. Pague antes do [registro](g:registro).",
+    resposta: `O [ITBI](g:itbi) é o **valor do imóvel × a alíquota da sua cidade** (em geral de 2% a 3%). ${REGRA_BASE_ITBI} Pague antes do [registro](g:registro).`,
     secoes: [
       { titulo: "Calcule", blocos: [{ calculo: "calculadora-itbi" }] },
       {
@@ -161,7 +177,7 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
               esquema: {
                 tipo: "passos",
                 itens: [
-                  { titulo: "Ache a base", texto: "O maior entre o preço e o valor que a prefeitura atribui." },
+                  { titulo: "Ache a base", texto: "Em regra, o valor da compra que você declara. A prefeitura pode contestar se achar baixo." },
                   { titulo: "Ache a alíquota", texto: "Na lei da sua cidade: em geral de 2% a 3%." },
                   { titulo: "Emita a guia", texto: "No site da prefeitura, com os dados do contrato." },
                   { titulo: "Pague e registre", texto: "Leve o comprovante ao cartório com o contrato." },
@@ -180,7 +196,7 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
       },
     ],
     faq: [{ q: "Quem paga o ITBI, comprador ou vendedor?", a: "Por lei, o comprador, salvo acordo diferente no contrato." },
-      { q: "O ITBI pode ser financiado?", a: "Não. O financiamento cobre só o imóvel. Separe perto de 5% do valor para ITBI e cartório." },
+      { q: "O ITBI pode ser financiado?", a: `${REGRA_DESPESAS_NO_FINANCIAMENTO} Separe perto de 5% do valor para ITBI e cartório.` },
       { q: "Qual a alíquota do ITBI na minha cidade?", a: "Está na lei municipal, e muitas prefeituras mostram no site da guia. Em geral fica entre 2% e 3%." },
     ],
   },
@@ -188,8 +204,8 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
   "custos-compra": {
     tituloSeo: "Calculadora de registro de imóveis e custos da compra",
     h1: "Calculadora de registro de imóveis: quanto custa comprar além da entrada",
-    descricao: "Calculadora de registro de imóveis e ITBI pela tabela oficial de 2026 de SP e GO, com a avaliação do banco e o desconto de 50% do primeiro imóvel financiado.",
-    resposta: "Esta calculadora de registro de imóveis soma o que você paga **além da entrada**: [ITBI](g:itbi), [registro](g:registro) no cartório e avaliação do banco. Num imóvel de R$ 300 mil financiado, o cartório fica perto de **R$ 5,4 mil em SP** e **R$ 7,8 mil em Goiás**, e cai pela metade no primeiro imóvel pelo SFH.",
+    descricao: `Calculadora de registro de imóveis e ITBI pela tabela oficial de ${REGRAS_ANO} de SP e GO, com a avaliação do banco e o desconto de 50% do primeiro imóvel financiado.`,
+    resposta: `Esta calculadora de registro de imóveis soma o que você paga **além da entrada**: [ITBI](g:itbi), [registro](g:registro) no cartório e avaliação do banco. Num imóvel de R$ 300 mil financiado, o cartório fica perto de **${mil1(regSp)} em SP** e **${mil1(regGo)} em Goiás**, e cai pela metade no primeiro imóvel pelo SFH.`,
     secoes: [
       { titulo: "Calcule", blocos: [{ calculo: "calculadora-custos" }] },
       {
@@ -204,7 +220,7 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
               "**Escritura**: no financiamento, o contrato do banco já vale como [escritura](g:escritura). Não há tabelião a pagar.",
             ],
           },
-          { aviso: { titulo: "O FGTS não paga esses custos", texto: "Nem o financiamento. Esse dinheiro sai do seu bolso, antes da chave.", tom: "mark" } },
+          { aviso: { titulo: "O FGTS não paga esses custos", texto: `Em geral, esse dinheiro sai do seu bolso, antes da chave. ${REGRA_DESPESAS_NO_FINANCIAMENTO}`, tom: "mark" } },
         ],
       },
       {
@@ -213,12 +229,12 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
           { p: "A primeira compra de imóvel residencial financiada pelo Sistema Financeiro da Habitação tem **metade dos emolumentos** do cartório (Lei 6.015/73, art. 290). O desconto **não é automático**: peça por escrito ao levar o contrato. Detalhes em [primeiro imóvel tem desconto?](#primeiro-imovel-desconto)." },
         ],
       },
-      { titulo: "Tabela de registro de imóveis de São Paulo (2026)", blocos: [{ calculo: "tabela-registro-sp" }] },
-      { titulo: "Tabela de registro de imóveis de Goiás (2026)", blocos: [{ calculo: "tabela-registro-go" }] },
+      { titulo: `Tabela de registro de imóveis de São Paulo (${REGRAS_ANO})`, blocos: [{ calculo: "tabela-registro-sp" }] },
+      { titulo: `Tabela de registro de imóveis de Goiás (${REGRAS_ANO})`, blocos: [{ calculo: "tabela-registro-go" }] },
     ],
     faq: [
-      { q: "Quanto custa o registro de um imóvel de 300 mil?", a: "Com financiamento de R$ 240 mil, os dois registros ficam perto de R$ 5,4 mil em São Paulo e R$ 7,8 mil em Goiás, já com taxas e ISS. No primeiro imóvel financiado pelo SFH, metade disso." },
-      { q: "Quanto custa a documentação de um apartamento?", a: "Some ITBI (2% a 3%), registro no cartório (perto de 2% do valor sem desconto) e avaliação do banco. Para um imóvel de R$ 300 mil, fica entre R$ 12 mil e R$ 17 mil." },
+      { q: "Quanto custa o registro de um imóvel de 300 mil?", a: `Com financiamento de R$ 240 mil, os dois registros ficam perto de ${mil1(regSp)} em São Paulo e ${mil1(regGo)} em Goiás, já com taxas e ISS. No primeiro imóvel financiado pelo SFH, metade disso.` },
+      { q: "Quanto custa a documentação de um apartamento?", a: `Some ITBI (2% a 3%), registro no cartório (sem desconto, de ${mil1(regSp)} em SP a ${mil1(regGo)} em Goiás) e avaliação do banco. Para um imóvel de R$ 300 mil com R$ 240 mil financiados, fica entre ${mil1(totalMin)} e ${mil1(totalMax)}.` },
       { q: "O registro tem o mesmo preço em todo o Brasil?", a: "Não. Cada estado tem a sua tabela, reajustada todo ano. Aqui estão as de SP e GO; nos demais estados mostramos uma estimativa. Confirme no cartório de registro de imóveis da cidade." },
     ],
   },
@@ -226,8 +242,8 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
   "quanto-preciso-ganhar": {
     tituloSeo: "Renda para financiar imóvel de 300 mil (e outros valores)",
     h1: "Quanto preciso ganhar? A renda para financiar imóvel de 300 mil e outros valores",
-    descricao: "A renda para financiar imóvel de 300 mil, 500 mil e até 1 milhão em 2026, com parcela, entrada e linha de crédito, pelas regras da Caixa.",
-    resposta: `Para financiar um **imóvel de 300 mil**, a renda bruta da família precisa ser de pelo menos **${brl(r300.renda)}** (${r300.programa.curto}, parcela de ${brl(r300.parcela)}): a parcela tem de caber em **30% da sua [renda bruta](g:renda-bruta)**. Na tabela, a renda para financiar cada valor, de R$ 150 mil a R$ 1 milhão, pelas regras da Caixa de 2026.`,
+    descricao: `A renda para financiar imóvel de 300 mil, 500 mil e até 1 milhão, com parcela, entrada e linha de crédito, pelas regras da Caixa de ${REGRAS_MES_CURTO}.`,
+    resposta: `Para financiar um **imóvel de 300 mil**, pelas regras de ${REGRAS_MES}, a estimativa de renda bruta da família é de **${brl(r300.renda)}** (${r300.programa.curto}, parcela de ${brl(r300.parcela)}); o banco decide na análise. A parcela tem de caber em **${PARAMS.comp}% da sua [renda bruta](g:renda-bruta)**. Na tabela, a renda para financiar cada valor, de R$ 150 mil a R$ 1 milhão.`,
     secoes: [
       {
         titulo: "A renda para cada valor de imóvel",
@@ -235,7 +251,7 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
           {
             figura: {
               id: "renda-por-valor",
-              alt: "Renda para financiar imóvel de 150 mil a 500 mil em 2026, incluindo a renda para financiar imóvel de 300 mil, pelas regras da Caixa",
+              alt: `Renda para financiar imóvel de 150 mil a 500 mil em ${REGRAS_ANO}, incluindo a renda para financiar imóvel de 300 mil, pelas regras da Caixa`,
               etiqueta: "Quanto preciso ganhar?",
               titulo: "A renda mínima",
               destaque: "para cada imóvel.",
@@ -248,7 +264,7 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
                   tom: v === 300000 ? ("mark" as const) : ("planta" as const),
                 })),
               },
-              legenda: "Renda bruta da família, para quem tem 30 anos e nenhuma outra dívida, com 20% de entrada. Calculado com as regras da Caixa de 2026.",
+              legenda: `Estimativa de renda bruta da família, para quem tem 30 anos e nenhuma outra dívida, com 20% de entrada, pelas regras da Caixa de ${REGRAS_MES_CURTO}, que podem mudar.`,
             },
           },
         ],
@@ -270,7 +286,7 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
       },
     ],
     faq: [{ q: "Posso somar a renda do meu parceiro?", a: "Sim. A renda familiar de quem compra junto é somada." },
-      { q: "Qual a renda para financiar um imóvel de 300 mil?", a: `Pelas regras da Caixa de 2026, a partir de ${brl(r300.renda)} de renda bruta da família (${r300.programa.curto}), com 20% de entrada e sem outras dívidas. A sua idade e as suas parcelas atuais mudam a conta.` },
+      { q: "Qual a renda para financiar um imóvel de 300 mil?", a: `Pelas regras da Caixa de ${REGRAS_MES}, a estimativa é de ${brl(r300.renda)} de renda bruta da família (${r300.programa.curto}), com 20% de entrada e sem outras dívidas; o banco decide na análise. A sua idade e as suas parcelas atuais mudam a conta.` },
       { q: "A entrada muda a renda necessária?", a: "Muda: quanto maior a entrada, menor o valor financiado e menor a parcela, então a renda pedida cai." },
     ],
   },
@@ -308,7 +324,7 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
           {
             lista: [
               "**Custo de compra**: o valor pago na aquisição, como está na declaração do imposto de renda.",
-              "**Somam ao custo**: ITBI, escritura e registro da compra, corretagem que você pagou ao comprar, reformas e obras, e os juros pagos para comprar o imóvel. Só com comprovante e declarados.",
+              "**Somam ao custo**: ITBI, escritura e registro da compra, corretagem que você pagou ao comprar, reformas e obras. Só com comprovante e declarados. Os juros do financiamento: consulte um contador antes de somar.",
               "**Corretagem da venda**, paga por você, sai do valor de venda.",
               "**Tempo de posse reduz o imposto**: a lei aplica um desconto que cresce a cada mês desde a compra (em 10 anos, cerca de um terço do ganho). Imóvel comprado até 1988 tem redução extra de 5% por ano; até 1969, é isento.",
               "Até R$ 5 milhões de lucro, a alíquota é de **15%**; acima disso, sobe por faixa até 22,5%.",
@@ -318,7 +334,7 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
       },
     ],
     faq: [{ q: "A calculadora substitui o contador?", a: "Não. É uma estimativa com as regras da Receita, mas o cálculo oficial é feito no programa de ganho de capital, e um contador confere o seu caso." },
-      { q: "O que posso abater do lucro na venda do imóvel?", a: "Do custo: ITBI, escritura e registro da compra, corretagem paga na compra, reformas e obras e os juros pagos para comprar. Da venda: a corretagem que você paga. Tudo com comprovante e informado na declaração." },
+      { q: "O que posso abater do lucro na venda do imóvel?", a: "Do custo: ITBI, escritura e registro da compra, corretagem paga na compra, reformas e obras. Da venda: a corretagem que você paga. Tudo com comprovante e informado na declaração. Se quiser somar os juros do financiamento, consulte um contador antes." },
       { q: "Quanto o tempo de posse reduz o imposto?", a: "A lei aplica fatores de redução por mês desde a compra. Em 10 anos, o ganho tributado cai para cerca de dois terços. Imóvel comprado até 1988 tem redução extra, e até 1969 é isento." },
       { q: "Reforma sem nota fiscal entra no custo?", a: "Não. Só entram gastos comprovados com nota ou recibo e informados na declaração." },
       { q: "Onde e como pago o imposto da venda?", a: "No GCAP, o programa de ganho de capital da Receita Federal, grátis no site da Receita (gov.br). Você informa a compra, a venda e o que abate; o programa calcula o imposto e gera o DARF, a guia que se paga no app do banco até o último dia útil do mês seguinte à venda. Dá para fazer sozinho ou pedir a um contador. Depois, o arquivo do GCAP é importado na declaração anual do imposto de renda." },
