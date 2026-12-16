@@ -380,7 +380,7 @@
     "titulo": "Caminho 2: aprovar",
     "data": "2026-12-15",
     "hora": "12:00",
-    "status": "aprovado",
+    "status": "publicado",
     "imagens": [
       "https://primeirachave.com.br/ig/26-1.jpg",
       "https://primeirachave.com.br/ig/26-2.jpg",
@@ -390,7 +390,8 @@
       "https://primeirachave.com.br/ig/26-6.jpg"
     ],
     "legenda": "Parte 2 de 6: aprovar o crédito.\n\nDá pra pedir a análise antes de escolher o imóvel. O banco olha a sua renda e o seu CPF e diz até quanto empresta. E você não precisa ter a entrada toda nessa hora: ela é cobrada antes de assinar.\n\nOs documentos formam três grupos: os seus, os do vendedor e os do imóvel. O que muda de pessoa para pessoa é a prova de renda.\n\nSalva pra separar a papelada.\n\n#primeiroimovel #financiamentoimobiliario #casapropria #comprarimovel #cartadecredito #documentos",
-    "comentario": "Conteúdo educativo, não é aprovação. Regras conferidas em out/2026. Primeira Chave não é banco nem a Caixa."
+    "comentario": "Conteúdo educativo, não é aprovação. Regras conferidas em out/2026. Primeira Chave não é banco nem a Caixa.",
+    "media_id": "18129352285897464"
   },
   {
     "n": 27,
@@ -910,12 +911,13 @@
     "titulo": "Busca: financiar casa com nome sujo",
     "data": "2026-12-14",
     "hora": "12:00",
-    "status": "aprovado",
+    "status": "publicado",
     "imagens": [],
     "legenda": "Dá pra financiar casa com nome sujo? Na prática, não: com restrição no nome, o banco nega o crédito.\n\nO caminho: negocie a dívida, pague ou parcele, e guarde o comprovante. Depois do pagamento, quem negativou tem 5 dias úteis para tirar o seu nome. Confira no Registrato (é de graça, do Banco Central) se não sobrou nada antes de pedir o financiamento.\n\nE no seu caso? Descubra no link da bio.\n\nConteúdo educativo. Cada banco faz a sua análise. Não é aprovação de crédito.\n\n#primeiroimovel #financiamentoimobiliario #minhacasaminhavida #casapropria #comprarimovel #nomesujo #registrato",
     "comentario": "O prazo de 5 dias úteis para tirar o nome depois de pagar é da Súmula 548 do STJ. Registrato: registrato.bcb.gov.br",
     "video": "https://primeirachave.com.br/ig/reel-62-busca-nome-sujo.mp4",
-    "capa_ms": 18000
+    "capa_ms": 18000,
+    "media_id": "17998659165062935"
   },
   {
     "n": 63,
