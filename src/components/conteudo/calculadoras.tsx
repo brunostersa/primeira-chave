@@ -423,6 +423,7 @@ export function SimuladorVenda() {
   const [quemPaga, setQuemPaga] = useState<QuemPaga>("comprador");
   const [pagamento, setPagamento] = useState<Pagamento>("financiado");
   const [entrada, setEntrada] = useState(70_000);
+  const [comImposto, setComImposto] = useState(false);
   const [compra, setCompra] = useState(220_000);
   const [aquisicao, setAquisicao] = useState<Mes>({ ano: 2018, mes: 3 });
   const [docsCompra, setDocsCompra] = useState(9_900);
@@ -455,7 +456,7 @@ export function SimuladorVenda() {
     ajudaComprador: AJUDA_COMPRADOR[quemPaga],
     saldoDevedor: 0,
     dividas,
-    imposto: {
+    imposto: comImposto ? {
       compra,
       custosCompra: docsCompra,
       reformas,
@@ -464,7 +465,7 @@ export function SimuladorVenda() {
       unicoImovel: unico,
       // Quem põe todo o dinheiro em outro residencial em 180 dias fica isento (proporcional na vida real).
       reaplicado: recompra ? Math.round(fechadoAntes - corretagemAntes) : 0,
-    },
+    } : null,
   });
 
   const conta: LinhaConta[] = [{ sinal: "", rotulo: "Preço anunciado", valor: anunciado }];
@@ -474,7 +475,7 @@ export function SimuladorVenda() {
   }
   for (const l of r.custos) conta.push({ sinal: "−", rotulo: l.id === "corretagem" ? `Corretor (${virgula(corretagemPct)}%)` : l.rotulo, valor: l.valor });
   const g = r.ganho;
-  conta.push({
+  if (comImposto) conta.push({
     sinal: "−",
     rotulo: "Imposto sobre o lucro",
     valor: r.imposto,
@@ -501,26 +502,36 @@ export function SimuladorVenda() {
           <Escolha legenda="O comprador paga" valor={pagamento} onChange={setPagamento} opcoes={[["financiado", "Financiado"], ["avista", "À vista"]]} />
           {pagamento === "financiado" && <CampoDinheiro id="sv-entrada" rotulo="Quanto ele paga à vista" ajuda="Sinal e entrada. O banco paga o resto" valor={entrada} onChange={setEntrada} />}
         </Grupo>
-        <Grupo n={2} titulo="A sua compra (para o imposto)">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <CampoDinheiro id="sv-compra" rotulo="Quanto pagou" valor={compra} onChange={setCompra} />
-            <CampoMes id="sv-aquisicao" rotulo="Quando comprou" valor={aquisicao} onChange={setAquisicao} />
-            <CampoDinheiro id="sv-docs-compra" rotulo="Documentos (ITBI, cartório)" valor={docsCompra} onChange={setDocsCompra} />
-            <CampoDinheiro id="sv-reformas" rotulo="Reformas com nota" valor={reformas} onChange={setReformas} />
-          </div>
-          <Marcar marcado={unico} onChange={setUnico}>
-            É meu único imóvel <span className="text-ink-2">(e não vendi outro em 5 anos)</span>
-          </Marcar>
-          <Marcar marcado={recompra} onChange={setRecompra}>
-            Vou comprar outro imóvel em 180 dias <span className="text-ink-2">(com todo o dinheiro)</span>
-          </Marcar>
-        </Grupo>
-        <Grupo n={3} titulo="Outros custos">
+        <Grupo n={2} titulo="Outros custos">
           <div className="grid gap-4 sm:grid-cols-2">
             <CampoDinheiro id="sv-documentos" rotulo="Certidões" valor={documentos} onChange={setDocumentos} />
             <CampoDinheiro id="sv-reparos" rotulo="Reparos e regularização" valor={reparos} onChange={setReparos} />
             <CampoDinheiro id="sv-dividas" rotulo="Dívidas (financiamento, IPTU)" valor={dividas} onChange={setDividas} />
           </div>
+        </Grupo>
+        <Grupo n={3} titulo="Imposto sobre o lucro">
+          <Marcar
+            marcado={comImposto}
+            onChange={setComImposto}
+            extra={
+              <div className="flex flex-col gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <CampoDinheiro id="sv-compra" rotulo="Quanto pagou" valor={compra} onChange={setCompra} />
+                <CampoMes id="sv-aquisicao" rotulo="Quando comprou" valor={aquisicao} onChange={setAquisicao} />
+                <CampoDinheiro id="sv-docs-compra" rotulo="Documentos (ITBI, cartório)" valor={docsCompra} onChange={setDocsCompra} />
+                <CampoDinheiro id="sv-reformas" rotulo="Reformas com nota" valor={reformas} onChange={setReformas} />
+              </div>
+              <Marcar marcado={unico} onChange={setUnico}>
+                É meu único imóvel <span className="text-ink-2">(e não vendi outro em 5 anos)</span>
+              </Marcar>
+              <Marcar marcado={recompra} onChange={setRecompra}>
+                Vou comprar outro imóvel em 180 dias <span className="text-ink-2">(com todo o dinheiro)</span>
+              </Marcar>
+              </div>
+            }
+          >
+            Incluir o imposto na conta <span className="text-ink-2">(opcional)</span>
+          </Marcar>
         </Grupo>
       </div>
       <div className="flex flex-col justify-start gap-3 self-start rounded-xl bg-mark p-5 md:sticky md:top-24">
