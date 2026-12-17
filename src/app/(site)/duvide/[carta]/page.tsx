@@ -13,6 +13,11 @@ import { CARTAS, cartaPorId, VEREDITOS } from "@/lib/conteudo/duvide";
 import { no } from "@/lib/conteudo/links";
 import { metadadosPagina } from "@/lib/seo";
 import { SITE } from "@/lib/site-config";
+import { PARAMS_ATUALIZADOS_EM } from "@/lib/financiamento/params";
+import { dataDaPagina } from "@/lib/ultima-alteracao";
+
+/** As cartas moram todas em duvide.ts: a data do último commit nele vale para cada uma. */
+const DATA_CARTAS = dataDaPagina("src/lib/conteudo/duvide.ts", `${PARAMS_ATUALIZADOS_EM}-01`);
 
 type Props = { params: Promise<{ carta: string }> };
 export const dynamicParams = false;
@@ -41,7 +46,25 @@ export default async function CartaDuvide({ params }: Props) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Article", headline: c.pergunta, inLanguage: "pt-BR", image: `${SITE.url}/cartas/${c.id}.webp`, mainEntityOfPage: `${SITE.url}/duvide/${c.id}/`, publisher: { "@id": `${SITE.url}/#org` } },
+      {
+        "@type": "Article",
+        headline: c.pergunta,
+        description: c.resumo,
+        inLanguage: "pt-BR",
+        image: `${SITE.url}/cartas/${c.id}.jpg`,
+        dateModified: DATA_CARTAS,
+        mainEntityOfPage: `${SITE.url}/duvide/${c.id}/`,
+        author: { "@id": `${SITE.url}/#org` },
+        publisher: { "@id": `${SITE.url}/#org` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Início", item: `${SITE.url}/` },
+          { "@type": "ListItem", position: 2, name: "Duvide", item: `${SITE.url}/duvide/` },
+          { "@type": "ListItem", position: 3, name: c.pergunta, item: `${SITE.url}/duvide/${c.id}/` },
+        ],
+      },
       { "@type": "FAQPage", mainEntity: [{ "@type": "Question", name: c.pergunta, acceptedAnswer: { "@type": "Answer", text: `${v.rotulo}. ${c.resumo}` } }] },
     ],
   };

@@ -9,3 +9,4 @@ next-env.d.ts
 
 # dados brutos baixados por scripts/dados/atualizar.py
 .cache/
+.deploy-enviados.json

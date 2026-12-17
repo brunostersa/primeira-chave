@@ -8,14 +8,13 @@ import { arquivoFigura, figurasDe } from "@/lib/conteudo/figuras";
 import { SITE } from "@/lib/site-config";
 import { MODELOS } from "@/lib/modelos/modelos";
 import { IMOVEIS_DE_OURO, slugImovel } from "@/lib/imoveis-de-ouro";
-import { fonteDoTexto, ultimaAlteracao } from "@/lib/ultima-alteracao";
+import { arquivoDaPagina, fonteDaPagina, ultimaAlteracao } from "@/lib/ultima-alteracao";
 
 export const dynamic = "force-static";
 
 type Frequencia = NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
 
-/** Arquivo da página no app: "/atalhos/registrato/" → src/app/(site)/atalhos/registrato/page.tsx */
-const arquivo = (slug: string) => `src/app/(site)${slug.replace(/\/$/, "")}/page.tsx`;
+const arquivo = arquivoDaPagina;
 
 /** Modelos de contrato: uma rota dinâmica (modelos-de-contrato/[modelo]) monta cada um. */
 const ehModelo = (n: No) => n.tipo === "modelo" && MODELOS.some((m) => m.id === n.id);
@@ -43,6 +42,9 @@ const prioridade = (n: Pick<No, "tipo" | "prioridade">) => (n.tipo === "inicio" 
 const FIXAS: { slug: string; tipo: No["tipo"]; prioridade: No["prioridade"] }[] = [
   { slug: "/mapa/", tipo: "hub", prioridade: 3 },
   { slug: "/sobre/", tipo: "hub", prioridade: 3 },
+  { slug: "/do-zero-a-chave/", tipo: "hub", prioridade: 2 },
+  { slug: "/grupo/", tipo: "hub", prioridade: 3 },
+  { slug: "/midia-kit/", tipo: "hub", prioridade: 3 },
   ...(SITE.recado ? [{ slug: "/recado/", tipo: "hub" as const, prioridade: 2 as const }] : []),
   { slug: "/privacidade/", tipo: "glossario", prioridade: 3 },
   { slug: "/duvide/", tipo: "hub", prioridade: 2 },
@@ -63,7 +65,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...daArvore.map((n) => ({
       // trailingSlash: true no next.config — a URL canônica termina em "/".
       url: absoluta(n.slug),
-      lastModified: ultimaAlteracao(ehModelo(n) ? "src/lib/modelos/modelos.ts" : existsSync(arquivo(n.slug)) ? arquivo(n.slug) : (fonteDoTexto(n.id) ?? arquivo(n.slug))),
+      lastModified: ultimaAlteracao(fonteDaPagina(n)),
       changeFrequency: FREQUENCIA[n.tipo],
       priority: prioridade(n),
       // Infográficos da página: entram no Google Imagens ligados a ela.

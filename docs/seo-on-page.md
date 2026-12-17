@@ -66,3 +66,18 @@ Fila: os 23 termos do glossário (molde próprio, `TermoPagina`) e os mapas (ren
 | Metadados globais | `max-image-preview: large` (Discover), capa padrão `/og.png` em toda página sem figura, `logo` e `founder` no `Organization`, `manifest.webmanifest` e ícones (`npm run figuras` gera `og.png`, `logo.png`, ícones 192/512 e `apple-icon.png` dos moldes). |
 
 Quando o domínio estiver no ar: enviar o sitemap no Google Search Console e no Bing Webmaster Tools (o Bing alimenta o ChatGPT e o Copilot).
+
+## Revisão de SEO técnico e GEO (17/12/2026)
+
+| Mudança | Por quê |
+|---|---|
+| `.htaccess`: 301 de `www.primeirachave.com.br` para o domínio sem www | O www abria o site inteiro em paralelo (o canonical ajudava, mas o 301 junta os sinais num endereço só). |
+| `.htaccess`: compressão e cache (JS/CSS um ano, imagens uma semana, HTML sempre revalida) | Velocidade conta no ranking (Core Web Vitals). Tudo dentro de `IfModule`: se o servidor não tiver o módulo, a regra é ignorada. |
+| Sitemap com `/do-zero-a-chave/`, `/grupo/` e `/midia-kit/` | Eram páginas indexáveis fora do sitemap. |
+| `dateModified` real (data do último commit no texto da página, a mesma do sitemap) | Antes todas as páginas diziam 2026-10-01. Assistentes de IA e o Google preferem fonte com data recente e verdadeira. Helpers em `src/lib/ultima-alteracao.ts` (`fonteDaPagina`, `dataDaPagina`). |
+| `WebApplication` nas calculadoras (ITBI, custos, ganho de capital, quanto preciso ganhar, renda por capital, m² em SP) | O simulador já tinha; agora toda ferramenta se apresenta como ferramenta grátis. |
+| Cartas do Duvide: `description`, `dateModified`, `author` e `BreadcrumbList` | Eram as únicas páginas de conteúdo sem data nem trilha. |
+| IndexNow (`scripts/indexnow.mjs`, chave em `public/<chave>.txt`) | A cada deploy, avisa Bing, Yandex e cia. só das páginas que mudaram. O Bing é a base de busca do ChatGPT e do Copilot. |
+| `/llms.txt` lista o guia em PDF "Do zero à chave" | |
+
+Fica com o Bruno (precisa da conta dele): confirmar o sitemap no Google Search Console e cadastrar o site no Bing Webmaster Tools (dá para importar do Search Console em um clique).

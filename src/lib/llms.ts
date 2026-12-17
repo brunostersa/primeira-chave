@@ -46,7 +46,7 @@ export function llmsTxt() {
     `## Atalhos para serviços oficiais\n\n${ajuda.itens.map((i) => no(i.id)).filter(publicado).map(linha).join("\n")}`,
     `## Duvide: armadilhas e segredos\n\n- [Duvide](${url("/duvide/")}): as frases que todo mundo repete na compra e venda de imóvel, com o veredito.\n${CARTAS.map((c) => `- [${c.pergunta}](${url(`/duvide/${c.id}/`)}): ${VEREDITOS[c.veredito].rotulo}. ${c.resumo}`).join("\n")}`,
     `## Para profissionais\n\n- [Quem é quem na fila do pão?](${url("/para/")}): o que o site entrega para cada profissional do mercado.\n${PERSONAS.map((p) => `- [${p.quem}](${url(`/para/${p.id}/`)}): ${p.papel}`).join("\n")}`,
-    `## Optional\n\n- [Glossário](${url("/glossario/")}): cada termo do financiamento em uma frase.\n- [Mapa do site](${url("/mapa/")}): todas as páginas, conectadas.\n- [Sobre](${url("/sobre/")}): quem faz e como trabalhamos.\n- [Texto completo para IA](${url("/llms-full.txt")}): a resposta curta e as perguntas frequentes de cada página.`,
+    `## Optional\n\n- [Glossário](${url("/glossario/")}): cada termo do financiamento em uma frase.\n- [Mapa do site](${url("/mapa/")}): todas as páginas, conectadas.\n- [Do zero à chave](${url("/do-zero-a-chave/")}): o guia grátis do primeiro imóvel, em PDF, do planejamento à entrega das chaves.\n- [Sobre](${url("/sobre/")}): quem faz e como trabalhamos.\n- [Texto completo para IA](${url("/llms-full.txt")}): a resposta curta e as perguntas frequentes de cada página.`,
   ];
   return blocos.join("\n\n") + "\n";
 }
