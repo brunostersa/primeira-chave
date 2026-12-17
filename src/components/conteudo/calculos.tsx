@@ -5,7 +5,7 @@ import { PARAMS } from "@/lib/financiamento/params";
 import { mipRate, rendaMinimaPara, tabela } from "@/lib/financiamento/engine";
 import { brl, pct } from "@/lib/format";
 import type { NomeCalculo } from "@/lib/conteudo/tipos";
-import { CalculadoraCustos, CalculadoraGanhoCapital, CalculadoraItbi } from "./calculadoras";
+import { CalculadoraCustos, CalculadoraGanhoCapital, CalculadoraItbi, SimuladorVenda } from "./calculadoras";
 import { TABELAS_REGISTRO, type Uf } from "@/lib/financiamento/custos";
 import { MapaCapitais, MapaSaoPaulo } from "@/components/mercado/sob-demanda";
 import { Termometro } from "@/components/mercado/Termometro";
@@ -187,6 +187,12 @@ export function Calculo({ nome }: { nome: NomeCalculo }) {
       return (
         <GatilhoUso origem="calculadora:ganho-capital" titulo={TITULOS.calculadora} fase="vender">
           <CalculadoraGanhoCapital />
+        </GatilhoUso>
+      );
+    case "simulador-venda":
+      return (
+        <GatilhoUso origem="calculadora:simulador-venda" titulo={TITULOS.calculadora} fase="vender">
+          <SimuladorVenda />
         </GatilhoUso>
       );
     case "calculadora-custos":
