@@ -351,7 +351,7 @@ function Segredo({ z, r, poup }: { z: SemEntrada; r: R; poup: number }) {
         <div className="flex flex-col rounded-xl bg-white/55 p-4">
           <span className="text-sm">Falta juntar</span>
           <b className="font-display text-3xl">{z.falta === 0 ? "Nada" : brl(z.falta)}</b>
-          <span className="text-sm">{z.falta === 0 ? `você já tem os ${brl(z.custos)} de ITBI e cartório` : "só pros custos de ITBI e cartório"}</span>
+          <span className="text-sm">{z.falta === 0 ? `você já tem os ${brl(z.custos)} de ITBI, cartório e avaliação` : "só pros custos de ITBI, cartório e avaliação"}</span>
         </div>
         <div className="flex flex-col rounded-xl bg-white/55 p-4">
           <span className="text-sm">Em vez de</span>
@@ -452,7 +452,7 @@ function QuemPaga({ r, perfil }: { r: R; perfil: Perfil }) {
     ...(r.extraRenda > 0 ? [["Parte que sua renda não cobre", r.extraRenda, "neutra"] as [string, number, "neutra"]] : []),
     ["ITBI, imposto da prefeitura", (r.V * PARAMS.itbi) / 100, "neutra"],
     ["Escritura e registro no cartório", (r.V * PARAMS.cartorio) / 100, "neutra"],
-    ["Avaliação do banco (estimativa)", (r.V * PARAMS.avaliacao) / 100, "neutra"],
+    [r.prog.mcmv ? `Avaliação do banco (${PARAMS.avaliacaoFgts.toLocaleString("pt-BR")}% do financiado)` : "Avaliação do banco (tarifa da Caixa)", r.avaliacao, "neutra"],
   ];
   const total = r.entrada + r.custos;
   const fr = (x: number) => Math.max(x, 1);

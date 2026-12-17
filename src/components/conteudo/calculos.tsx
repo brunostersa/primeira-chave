@@ -82,7 +82,7 @@ function CustosDaCompra() {
   const p = PARAMS;
   return (
     <Tabela
-      cabecalho={["Imóvel de", `ITBI (~${p.itbi}%)`, `Cartório (~${p.cartorio}%)`, `Avaliação (estimativa, ~${p.avaliacao}%)`, "Total"]}
+      cabecalho={["Imóvel de", `ITBI (~${p.itbi}%)`, `Cartório (~${p.cartorio.toLocaleString("pt-BR")}%)`, `Avaliação (${p.avaliacaoFgts.toLocaleString("pt-BR")}% de ${p.mcmvLtv}% financiado)`, "Total"]}
       destaque={4}
       linhas={valores.map((v) => [
         brl(v),

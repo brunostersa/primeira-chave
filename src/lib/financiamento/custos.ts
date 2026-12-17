@@ -115,6 +115,8 @@ export type EntradaCustos = {
   itbiPct: number;
   /** Primeira aquisição residencial financiada pelo SFH: 50% nos emolumentos (Lei 6.015/73, art. 290). */
   primeiroImovelSfh: boolean;
+  /** Linha do financiamento, que muda a tarifa de avaliação. Padrão: MCMV/FGTS. */
+  mcmv?: boolean;
 };
 
 export type Custos = {
@@ -133,6 +135,12 @@ export type Custos = {
 
 const centavos = (v: number) => Math.round(v * 100) / 100;
 
+/** Tarifa de avaliação da Caixa: 1,5% do financiado no FGTS/MCMV; valor fixo no SBPE. */
+export function tarifaAvaliacao(financiado: number, mcmv: boolean, p = PARAMS): number {
+  if (financiado <= 0) return 0;
+  return centavos(mcmv ? (financiado * p.avaliacaoFgts) / 100 : p.avaliacaoSbpe);
+}
+
 export function registro(t: TabelaRegistro, valor: number, financiado: number): number {
   const atos = valorTabela(t, valor) + (financiado > 0 ? valorTabela(t, financiado) : 0) + t.prenotacao;
   return centavos(atos * (1 + t.acrescimoPct / 100));
@@ -146,7 +154,7 @@ export function custosDaCompra(e: EntradaCustos, p = PARAMS): Custos {
   // O desconto só existe quando há financiamento pelo SFH.
   const comDesconto = e.primeiroImovelSfh && financiado > 0 ? centavos(cheio / 2) : cheio;
   const itbi = centavos((valor * e.itbiPct) / 100);
-  const avaliacao = financiado > 0 ? centavos((valor * p.avaliacao) / 100) : 0;
+  const avaliacao = tarifaAvaliacao(financiado, e.mcmv ?? true, p);
   const total = centavos(itbi + comDesconto + avaliacao);
   return { itbi, registro: comDesconto, registroSemDesconto: cheio, avaliacao, total, pct: valor ? (total / valor) * 100 : 0, exato: !!t };
 }

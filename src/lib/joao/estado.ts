@@ -129,7 +129,7 @@ export function contaDoPlano(e: Estado): Conta {
   const r = rodarMotor(e);
   if (r.blocked) return { pronta: false, bloqueio: r.blocked, falta: [] };
   // João é só Goiânia: cartório pela tabela de Goiás.
-  const custos = temImovel ? custosDaCompra({ uf: "GO", valor: imovel.preco, financiado: r.P, itbiPct: imovel.itbiPct, primeiroImovelSfh: p.imovel !== "sim" }) : null;
+  const custos = temImovel ? custosDaCompra({ uf: "GO", valor: imovel.preco, financiado: r.P, itbiPct: imovel.itbiPct, primeiroImovelSfh: p.imovel !== "sim", mcmv: r.prog.mcmv }) : null;
   const fgtsNaEntrada = Math.min(r.fgtsUse, r.entrada);
   return {
     pronta: true,

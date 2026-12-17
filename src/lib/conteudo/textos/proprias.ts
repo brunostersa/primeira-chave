@@ -32,7 +32,7 @@ export const FIGURAS_PROPRIAS: Record<string, Figura[]> = {
     },
     {
       id: "regra-dos-125",
-      alt: `A regra para financiar casa sem entrada em números: avaliação de 125% do preço, banco empresta ${PARAMS.mcmvLtv}% da avaliação, entrada zero e cerca de ${PARAMS.itbi + PARAMS.cartorio + PARAMS.avaliacao}% de custos`,
+      alt: `A regra para financiar casa sem entrada em números: avaliação de 125% do preço, banco empresta ${PARAMS.mcmvLtv}% da avaliação, entrada zero e cerca de ${(PARAMS.itbi + PARAMS.cartorio + PARAMS.avaliacao).toLocaleString("pt-BR")}% de custos`,
       etiqueta: "A regra da avaliação",
       titulo: "Quatro números",
       destaque: "da regra da avaliação.",
@@ -42,7 +42,7 @@ export const FIGURAS_PROPRIAS: Record<string, Figura[]> = {
           { valor: `${Math.round(100 / cota)}%`, rotulo: "do preço é a avaliação mínima para zerar a entrada", tom: "mark" },
           { valor: `${PARAMS.mcmvLtv}%`, rotulo: `da avaliação é o máximo que a Caixa empresta (prática de ${REGRAS_MES_CURTO})` },
           { valor: "R$ 0", rotulo: `de entrada quando ${PARAMS.mcmvLtv}% da avaliação cobre o preço` },
-          { valor: `~${PARAMS.itbi + PARAMS.cartorio + PARAMS.avaliacao}%`, rotulo: "do preço para ITBI, cartório e avaliação (estimativa), do seu bolso" },
+          { valor: `~${(PARAMS.itbi + PARAMS.cartorio + PARAMS.avaliacao).toLocaleString("pt-BR")}%`, rotulo: "do preço para ITBI, cartório e avaliação (estimativa), do seu bolso" },
         ],
       },
     },

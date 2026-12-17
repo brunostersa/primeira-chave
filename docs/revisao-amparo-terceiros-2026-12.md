@@ -408,3 +408,20 @@ Para que o mesmo número e a mesma regra apareçam iguais em todas as páginas:
 - Datas e números escritos à mão foram trocados por valores de `PARAMS` e `regras.ts`. Os "30% da renda" e "80% da avaliação" que ainda estão escritos à mão em exemplos e textos ganharam um teste de guarda (`regras.test.ts`), que falha se o motor mudar.
 - Fora do repositório: o template de e-mail do Recado fica no Hub. O feed (`/recado/feed.json`) passou a mandar o campo `aviso`, que o template precisa exibir.
 - Pendente: gerar de novo as imagens das figuras e das cartas que mudaram (`npm run figuras`).
+
+## 10. Conferência de 17/12/2026: mudou alguma coisa?
+
+**Regras do motor: nada mudou.** O simulador oficial da Caixa (simulação rápida "pela renda", nascido em 01/01/1995) deu, em 17/12/2026, os mesmos números de 27/10/2026, ao centavo, nos perfis de R$ 2.800 (MCMV F1), R$ 6.000 (F3), R$ 11.000 (F4) e R$ 15.000 (SBPE, 11,49% efetivos). A página do MCMV urbano da Caixa segue com renda até R$ 13 mil e juros nominais de 4% a 10%. Não saiu portaria nem resolução nova de faixas ou tetos.
+
+**Corrigido: tarifa de avaliação.** Conferi as linhas da Tabela de Tarifas PF da Caixa (divulgada em 01/10/2026, vigente desde 14/11/2025), extraindo o texto do PDF no navegador:
+- FGTS, Fundo Social, Pró-Cotista e Classe Média, na aquisição: **1,5% do valor de financiamento** (R$ 750 na entrega dos documentos, o resto na assinatura). Dispensada se o imóvel é de empreendimento financiado pela Caixa.
+- SBPE residencial individual, aquisição: **R$ 841,44 a R$ 954,13**.
+- Tarifa de administração: R$ 25, todas as modalidades.
+
+O motor passou a usar `tarifaAvaliacao()` (`custos.ts`): 1,5% do financiado no MCMV e R$ 954,13 (o teto) no SBPE. Onde só há percentual do imóvel (tabelas e textos de estimativa), `PARAMS.avaliacao` passou de 0,5% para 1,2% do imóvel (1,5% sobre 80% financiado). A conta de custos de um imóvel de R$ 300 mil com R$ 240 mil financiados sobe de R$ 15.925 para R$ 18.025 (SP).
+
+**A acompanhar em jan/2027:**
+- Juros do SBPE: a Caixa disse em nov/2026 que "estuda" subir; nada anunciado até 17/12. O governo anunciou em 07/12/2026 IOF sobre novas LCI/LCA (decreto ainda não publicado), o que pode encarecer o crédito fora do MCMV.
+- MCMV: o mercado espera, sem data, teto maior na Faixa 2 e juros por renda dentro da Faixa 3 (Conselho Curador do FGTS). A atualização anual das faixas costuma sair em mar–abr.
+- Poupança: o novo modelo de direcionamento (Res. CMN 5.255) começa em jan/2027.
+- Tabelas de cartório de SP e GO para 2027.

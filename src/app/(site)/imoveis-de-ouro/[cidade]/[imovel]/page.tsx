@@ -63,8 +63,8 @@ function numeros(i: ImovelDeOuro) {
     avaliou: true,
     avalReal: i.avaliacao.valor,
   }) as Resultado;
-  const custos = custosDaCompra({ uf: i.cidade.uf, valor: i.preco, financiado: r.P, itbiPct: i.itbi.pct, primeiroImovelSfh: true });
-  const semDesconto = custosDaCompra({ uf: i.cidade.uf, valor: i.preco, financiado: r.P, itbiPct: i.itbi.pct, primeiroImovelSfh: false });
+  const custos = custosDaCompra({ uf: i.cidade.uf, valor: i.preco, financiado: r.P, itbiPct: i.itbi.pct, primeiroImovelSfh: true, mcmv: r.prog.mcmv });
+  const semDesconto = custosDaCompra({ uf: i.cidade.uf, valor: i.preco, financiado: r.P, itbiPct: i.itbi.pct, primeiroImovelSfh: false, mcmv: r.prog.mcmv });
   return { minima, r, custos, semDesconto, avalParaZerar: i.preco / r.prog.ltv };
 }
 
