@@ -416,7 +416,6 @@ type Pagamento = "financiado" | "avista";
  */
 export function SimuladorVenda() {
   const [anunciado, setAnunciado] = useState(350_000);
-  const [descontoPct, setDescontoPct] = useState(5);
   const [modo, setModo] = useState<ModoVenda>("corretor");
   const [corretagemPct, setCorretagemPct] = useState<number>(MODOS_VENDA.corretor.corretagemPct);
   const [anuncios, setAnuncios] = useState(600);
@@ -441,11 +440,11 @@ export function SimuladorVenda() {
   };
 
   const direto = modo === "direto";
-  const fechadoAntes = anunciado * (1 - descontoPct / 100);
+  const fechadoAntes = anunciado;
   const corretagemAntes = direto ? 0 : (fechadoAntes * corretagemPct) / 100;
   const r = simularVenda({
     anunciado,
-    descontoPct,
+    descontoPct: 0,
     corretagemPct: direto ? 0 : corretagemPct,
     anuncios: direto ? anuncios : 0,
     documentos,
@@ -468,11 +467,7 @@ export function SimuladorVenda() {
     } : null,
   });
 
-  const conta: LinhaConta[] = [{ sinal: "", rotulo: "Preço anunciado", valor: anunciado }];
-  if (r.desconto > 0) {
-    conta.push({ sinal: "−", rotulo: `Desconto (${virgula(descontoPct)}%)`, valor: r.desconto });
-    conta.push({ sinal: "=", rotulo: "Preço fechado", valor: r.fechado });
-  }
+  const conta: LinhaConta[] = [{ sinal: "", rotulo: "Preço de venda", valor: anunciado }];
   for (const l of r.custos) conta.push({ sinal: "−", rotulo: l.id === "corretagem" ? `Corretor (${virgula(corretagemPct)}%)` : l.rotulo, valor: l.valor });
   const g = r.ganho;
   if (comImposto) conta.push({
@@ -490,8 +485,7 @@ export function SimuladorVenda() {
     <Card variant="strong" className="grid gap-6 md:grid-cols-[1fr_1fr]">
       <div className="flex flex-col gap-6">
         <Grupo n={1} titulo="A venda">
-          <CampoDinheiro id="sv-anunciado" rotulo="Preço do anúncio" valor={anunciado} onChange={setAnunciado} />
-          <Porcentagem id="sv-desconto" rotulo="Desconto na negociação" valor={descontoPct} onChange={setDescontoPct} max={15} reais={r.desconto} />
+          <CampoDinheiro id="sv-anunciado" rotulo="Preço de venda" valor={anunciado} onChange={setAnunciado} />
           <Escolha legenda="Quem vende" valor={modo} onChange={escolherModo} opcoes={[["corretor", "Corretor"], ["exclusividade", "Imobiliária exclusiva"], ["direto", "Eu mesmo"]]} />
           {direto ? (
             <CampoDinheiro id="sv-anuncios" rotulo="Anúncios e fotos" valor={anuncios} onChange={setAnuncios} />
@@ -538,7 +532,7 @@ export function SimuladorVenda() {
         <span className="text-sm">Fica no seu bolso</span>
         <b className="font-display text-5xl leading-none tabular-nums">{brl(r.liquido)}</b>
         <span className="text-sm">
-          {Math.round(r.fatia * 100)}% do preço anunciado. Custos da venda: <span className="whitespace-nowrap">{brl(r.totalCustos + r.imposto)}</span>.
+          {Math.round(r.fatia * 100)}% do preço de venda. Custos da venda: <span className="whitespace-nowrap">{brl(r.totalCustos + r.imposto)}</span>.
         </span>
         <Conta linhas={conta} rotulo="A conta da venda" />
         {pagamento === "financiado" && (
