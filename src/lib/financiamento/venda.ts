@@ -77,9 +77,9 @@ export function simularVenda(e: EntradaVenda): ResultadoVenda {
   const custos: LinhaVenda[] = [
     { id: "corretagem", rotulo: "Comissão do corretor", valor: corretagem },
     { id: "anuncios", rotulo: "Anúncios e fotos", valor: positivo(e.anuncios) },
-    { id: "documentos", rotulo: "Certidões e documentos", valor: positivo(e.documentos) },
+    { id: "documentos", rotulo: "Certidões", valor: positivo(e.documentos) },
     { id: "regularizacao", rotulo: "Regularização da matrícula", valor: positivo(e.regularizacao) },
-    { id: "preparacao", rotulo: "Pintura e reparos", valor: positivo(e.preparacao) },
+    { id: "preparacao", rotulo: "Reparos e regularização", valor: positivo(e.preparacao) },
     { id: "parado", rotulo: "Contas enquanto não vende", valor: positivo(e.mesesParado) * positivo(e.custoMes) },
     { id: "ajuda", rotulo: "Custos do comprador que você assumiu", valor: ajuda },
   ].filter((l) => l.valor > 0);
@@ -104,7 +104,7 @@ export function simularVenda(e: EntradaVenda): ResultadoVenda {
 
   const quitacoes: LinhaVenda[] = [
     { id: "saldo", rotulo: "Quitação do financiamento", valor: positivo(e.saldoDevedor) },
-    { id: "dividas", rotulo: "IPTU e condomínio atrasados", valor: positivo(e.dividas) },
+    { id: "dividas", rotulo: "Dívidas quitadas na venda", valor: positivo(e.dividas) },
   ].filter((l) => l.valor > 0);
 
   const liquido = fechado - totalCustos - imposto - quitacoes.reduce((s, l) => s + l.valor, 0);

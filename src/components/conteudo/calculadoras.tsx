@@ -373,241 +373,154 @@ function Porcentagem({ id, rotulo, valor, onChange, max, passo = 0.5, reais }: {
         </output>
       </div>
       <input id={id} type="range" min={0} max={max} step={passo} value={valor} onChange={(e) => onChange(Number(e.target.value))} className="h-2 w-full cursor-pointer accent-ink" />
-      <div className="flex justify-between font-mono text-xs text-muted">
-        <span>0%</span>
-        <span>{max}%</span>
-      </div>
     </div>
   );
 }
 
 /** Escolha única em cartões: o jeito de vender, quem paga o cartório, como o comprador paga. */
-function Opcoes<T extends string>({ nome, legenda, valor, onChange, opcoes }: { nome: string; legenda: string; valor: T; onChange: (v: T) => void; opcoes: { id: T; rotulo: string; resumo: string }[] }) {
+/** Escolha única em botões lado a lado: ocupa uma linha só. */
+function Escolha<T extends string>({ legenda, valor, onChange, opcoes }: { legenda: string; valor: T; onChange: (v: T) => void; opcoes: [T, string][] }) {
   return (
-    <div role="radiogroup" aria-label={legenda} className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2">
       <span className="text-[15px] font-semibold">{legenda}</span>
-      {opcoes.map((o) => (
-        <label
-          key={o.id}
-          className={cn(
-            "flex cursor-pointer items-start gap-3 rounded-xl border-[1.5px] px-4 py-3 text-[15px] transition-colors",
-            valor === o.id ? "border-ink bg-mark-soft" : "border-line bg-surface hover:border-ink",
-          )}
-        >
-          <input type="radio" name={nome} value={o.id} checked={valor === o.id} onChange={() => onChange(o.id)} className="mt-1 size-4 shrink-0 accent-ink" />
-          <span>
-            <b className="font-semibold">{o.rotulo}</b>
-            <span className="block text-sm text-ink-2">{o.resumo}</span>
-          </span>
-        </label>
-      ))}
+      <div role="radiogroup" aria-label={legenda} className="flex flex-wrap gap-2">
+        {opcoes.map(([id, rotulo]) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={valor === id}
+            onClick={() => onChange(id)}
+            className={cn(
+              "min-h-10 rounded-full border-[1.5px] px-4 text-[15px] transition-colors",
+              valor === id ? "border-ink bg-ink text-paper" : "border-line bg-surface hover:border-ink",
+            )}
+          >
+            {rotulo}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
 
 type QuemPaga = "comprador" | "cartorio" | "tudo";
-const QUEM_PAGA: Record<QuemPaga, { rotulo: string; resumo: string; pct: number }> = {
-  comprador: { rotulo: "O comprador", resumo: "É o padrão da lei: ITBI, escritura e registro ficam com quem compra.", pct: 0 },
-  cartorio: { rotulo: "Eu pago o cartório", resumo: `Escritura e registro, perto de ${virgula(PARAMS.cartorio)}% do preço. Ajuda a fechar com quem está sem dinheiro para os custos.`, pct: PARAMS.cartorio },
-  tudo: { rotulo: "Eu pago ITBI e cartório", resumo: `Perto de ${virgula(PARAMS.itbi + PARAMS.cartorio)}% do preço. Vira argumento forte, mas sai do seu bolso.`, pct: PARAMS.itbi + PARAMS.cartorio },
-};
+const AJUDA_COMPRADOR: Record<QuemPaga, number> = { comprador: 0, cartorio: PARAMS.cartorio, tudo: PARAMS.itbi + PARAMS.cartorio };
 
 type Pagamento = "financiado" | "avista";
-const QUANDO_RECEBE: Record<Pagamento, string> = {
-  financiado: "A parte à vista chega no sinal ou na assinatura; a do banco, depois do registro do contrato (em geral 30 a 60 dias depois de assinar).",
-  avista: "Comprador à vista: você recebe na escritura, ou parte no sinal e o resto na escritura, como estiver no contrato.",
-};
 
 /**
  * Simulador de venda: do preço anunciado ao que fica no bolso de quem vende. Escolhas de mercado
- * (corretor, desconto, quem paga o cartório), documentos, contas do imóvel parado, dívidas e o
- * imposto sobre o lucro. Regras em src/lib/financiamento/venda.ts.
+ * (corretor, desconto, quem paga o cartório), documentos, dívidas e o imposto sobre o lucro.
+ * Regras em src/lib/financiamento/venda.ts.
  */
 export function SimuladorVenda() {
   const [anunciado, setAnunciado] = useState(350_000);
   const [descontoPct, setDescontoPct] = useState(5);
   const [modo, setModo] = useState<ModoVenda>("corretor");
   const [corretagemPct, setCorretagemPct] = useState<number>(MODOS_VENDA.corretor.corretagemPct);
-  const [anuncios, setAnuncios] = useState<number>(MODOS_VENDA.corretor.anuncios);
+  const [anuncios, setAnuncios] = useState(600);
   const [quemPaga, setQuemPaga] = useState<QuemPaga>("comprador");
   const [pagamento, setPagamento] = useState<Pagamento>("financiado");
   const [entrada, setEntrada] = useState(70_000);
-  const [documentos, setDocumentos] = useState(DOCUMENTOS_PADRAO);
-  const [temRegularizar, setTemRegularizar] = useState(false);
-  const [regularizacao, setRegularizacao] = useState(3_000);
-  const [preparacao, setPreparacao] = useState(0);
-  const [vazio, setVazio] = useState(false);
-  const [meses, setMeses] = useState<number>(MODOS_VENDA.corretor.mesesParado);
-  const [custoMes, setCustoMes] = useState(700);
-  const [financiado, setFinanciado] = useState(false);
-  const [saldo, setSaldo] = useState(100_000);
-  const [atrasados, setAtrasados] = useState(false);
-  const [dividas, setDividas] = useState(1_000);
-  const [comImposto, setComImposto] = useState(true);
   const [compra, setCompra] = useState(220_000);
   const [aquisicao, setAquisicao] = useState<Mes>({ ano: 2018, mes: 3 });
+  const [docsCompra, setDocsCompra] = useState(9_900);
   const [reformas, setReformas] = useState(0);
   const [unico, setUnico] = useState(false);
   const [recompra, setRecompra] = useState(false);
+  const [documentos, setDocumentos] = useState(DOCUMENTOS_PADRAO);
+  const [reparos, setReparos] = useState(0);
+  const [dividas, setDividas] = useState(0);
   const alienacao = useSyncExternalStore(semAssinatura, mesDeHoje, mesDoBuild);
 
   const escolherModo = (m: ModoVenda) => {
     setModo(m);
     setCorretagemPct(MODOS_VENDA[m].corretagemPct);
-    setAnuncios(MODOS_VENDA[m].anuncios);
-    setMeses(MODOS_VENDA[m].mesesParado);
   };
 
+  const direto = modo === "direto";
   const fechadoAntes = anunciado * (1 - descontoPct / 100);
-  const corretagemAntes = (fechadoAntes * corretagemPct) / 100;
+  const corretagemAntes = direto ? 0 : (fechadoAntes * corretagemPct) / 100;
   const r = simularVenda({
     anunciado,
     descontoPct,
-    corretagemPct,
-    anuncios: modo === "direto" ? anuncios : 0,
+    corretagemPct: direto ? 0 : corretagemPct,
+    anuncios: direto ? anuncios : 0,
     documentos,
-    regularizacao: temRegularizar ? regularizacao : 0,
-    preparacao,
-    mesesParado: vazio ? meses : 0,
-    custoMes,
-    ajudaComprador: QUEM_PAGA[quemPaga].pct,
-    saldoDevedor: financiado ? saldo : 0,
-    dividas: atrasados ? dividas : 0,
-    imposto: comImposto
-      ? {
-          compra,
-          custosCompra: Math.round((compra * PCT_CUSTOS_COMPRA) / 100),
-          reformas,
-          aquisicao,
-          alienacao,
-          unicoImovel: unico,
-          // Quem compra outro residencial em 180 dias com o dinheiro todo: isento (proporcional na vida real).
-          reaplicado: recompra ? Math.round(fechadoAntes - corretagemAntes) : 0,
-        }
-      : null,
+    regularizacao: 0,
+    preparacao: reparos,
+    mesesParado: 0,
+    custoMes: 0,
+    ajudaComprador: AJUDA_COMPRADOR[quemPaga],
+    saldoDevedor: 0,
+    dividas,
+    imposto: {
+      compra,
+      custosCompra: docsCompra,
+      reformas,
+      aquisicao,
+      alienacao,
+      unicoImovel: unico,
+      // Quem põe todo o dinheiro em outro residencial em 180 dias fica isento (proporcional na vida real).
+      reaplicado: recompra ? Math.round(fechadoAntes - corretagemAntes) : 0,
+    },
   });
 
   const conta: LinhaConta[] = [{ sinal: "", rotulo: "Preço anunciado", valor: anunciado }];
   if (r.desconto > 0) {
-    conta.push({ sinal: "−", rotulo: `Desconto na negociação (${virgula(descontoPct)}%)`, valor: r.desconto });
+    conta.push({ sinal: "−", rotulo: `Desconto (${virgula(descontoPct)}%)`, valor: r.desconto });
     conta.push({ sinal: "=", rotulo: "Preço fechado", valor: r.fechado });
   }
-  for (const l of r.custos) conta.push({ sinal: "−", rotulo: l.id === "corretagem" ? `${l.rotulo} (${virgula(corretagemPct)}%)` : l.rotulo, valor: l.valor });
-  if (comImposto) {
-    const g = r.ganho;
-    conta.push({
-      sinal: "−",
-      rotulo: "Imposto sobre o lucro",
-      valor: r.imposto,
-      detalhe: g?.isencao ? MOTIVO[g.isencao] : g && g.ganho <= 0 ? "Sem lucro, sem imposto." : g ? `15% sobre ${brl(g.base)} de lucro tributável` : undefined,
-    });
-  }
+  for (const l of r.custos) conta.push({ sinal: "−", rotulo: l.id === "corretagem" ? `Corretor (${virgula(corretagemPct)}%)` : l.rotulo, valor: l.valor });
+  const g = r.ganho;
+  conta.push({
+    sinal: "−",
+    rotulo: "Imposto sobre o lucro",
+    valor: r.imposto,
+    detalhe: g?.isencao ? MOTIVO[g.isencao] : g && g.ganho <= 0 ? "Sem lucro, sem imposto." : g ? `15% sobre ${brl(g.base)} de lucro tributável` : undefined,
+  });
   for (const q of r.quitacoes) conta.push({ sinal: "−", rotulo: q.rotulo, valor: q.valor });
   conta.push({ sinal: "=", rotulo: "Fica no seu bolso", valor: r.liquido, final: true });
-  const aVista = Math.min(Math.max(0, entrada), r.fechado);
+  const aVista = pagamento === "avista" ? r.fechado : Math.min(Math.max(0, entrada), r.fechado);
   const doBanco = r.fechado - aVista;
-
-  const modos = (Object.keys(MODOS_VENDA) as ModoVenda[]).map((id) => ({ id, rotulo: MODOS_VENDA[id].rotulo, resumo: MODOS_VENDA[id].resumo }));
 
   return (
     <Card variant="strong" className="grid gap-6 md:grid-cols-[1fr_1fr]">
       <div className="flex flex-col gap-6">
-        <Grupo n={1} titulo="O preço">
-          <CampoDinheiro id="sv-anunciado" rotulo="Por quanto vai anunciar" ajuda="Compare com vizinhos parecidos e com a avaliação que o banco do comprador vai fazer" valor={anunciado} onChange={setAnunciado} />
+        <Grupo n={1} titulo="A venda">
+          <CampoDinheiro id="sv-anunciado" rotulo="Preço do anúncio" valor={anunciado} onChange={setAnunciado} />
           <Porcentagem id="sv-desconto" rotulo="Desconto na negociação" valor={descontoPct} onChange={setDescontoPct} max={15} reais={r.desconto} />
-          <span className="text-sm text-ink-2">Quase todo comprador pede desconto. Entre 3% e 10% é comum; quem anuncia acima do mercado acaba dando mais.</span>
-        </Grupo>
-        <Grupo n={2} titulo="Como vender">
-          <Opcoes nome="sv-modo" legenda="Quem vai vender" valor={modo} onChange={escolherModo} opcoes={modos} />
-          {modo === "direto" ? (
-            <CampoDinheiro id="sv-anuncios" rotulo="Anúncios em portais e fotos, no total" valor={anuncios} onChange={setAnuncios} />
+          <Escolha legenda="Quem vende" valor={modo} onChange={escolherModo} opcoes={[["corretor", "Corretor"], ["exclusividade", "Imobiliária exclusiva"], ["direto", "Eu mesmo"]]} />
+          {direto ? (
+            <CampoDinheiro id="sv-anuncios" rotulo="Anúncios e fotos" valor={anuncios} onChange={setAnuncios} />
           ) : (
-            <>
-              <Porcentagem id="sv-corretagem" rotulo="Comissão" valor={corretagemPct} onChange={setCorretagemPct} max={10} reais={corretagemAntes} />
-              <span className="text-sm text-ink-2">Em geral de 5% a 6% do preço fechado; o CRECI do seu estado publica a tabela de referência. Quem contrata o corretor paga. Combine por escrito antes de anunciar.</span>
-            </>
+            <Porcentagem id="sv-corretagem" rotulo="Comissão" valor={corretagemPct} onChange={setCorretagemPct} max={10} reais={corretagemAntes} />
           )}
-          <Opcoes nome="sv-quem-paga" legenda="Quem paga ITBI, escritura e registro" valor={quemPaga} onChange={setQuemPaga} opcoes={(Object.keys(QUEM_PAGA) as QuemPaga[]).map((id) => ({ id, ...QUEM_PAGA[id] }))} />
-          <Opcoes
-            nome="sv-pagamento"
-            legenda="Como o comprador vai pagar"
-            valor={pagamento}
-            onChange={setPagamento}
-            opcoes={[
-              { id: "financiado", rotulo: "Financiado ou com FGTS", resumo: "O caso mais comum. O imóvel passa pela avaliação do banco dele." },
-              { id: "avista", rotulo: "À vista", resumo: "Recebe mais rápido. Costuma pedir mais desconto." },
-            ]}
-          />
-          {pagamento === "financiado" && (
-            <CampoDinheiro
-              id="sv-entrada"
-              rotulo="Quanto o comprador paga à vista"
-              ajuda="Sinal e entrada, do bolso dele. O banco paga o resto depois do registro"
-              valor={entrada}
-              onChange={setEntrada}
-            />
-          )}
+          <Escolha legenda="Quem paga ITBI e cartório" valor={quemPaga} onChange={setQuemPaga} opcoes={[["comprador", "O comprador"], ["cartorio", "Eu pago o cartório"], ["tudo", "Eu pago tudo"]]} />
+          <Escolha legenda="O comprador paga" valor={pagamento} onChange={setPagamento} opcoes={[["financiado", "Financiado"], ["avista", "À vista"]]} />
+          {pagamento === "financiado" && <CampoDinheiro id="sv-entrada" rotulo="Quanto ele paga à vista" ajuda="Sinal e entrada. O banco paga o resto" valor={entrada} onChange={setEntrada} />}
         </Grupo>
-        <Grupo n={3} titulo="Documentos e preparação">
-          <CampoDinheiro id="sv-documentos" rotulo="Certidões e documentos" ajuda="Matrícula atualizada com ônus, certidões de ações e protestos, IPTU e condomínio. Varia por estado e cartório" valor={documentos} onChange={setDocumentos} />
-          <Marcar marcado={temRegularizar} onChange={setTemRegularizar} extra={<CampoDinheiro id="sv-regularizacao" rotulo="Quanto custa regularizar" ajuda="Planta, habite-se e averbação no cartório" valor={regularizacao} onChange={setRegularizacao} />}>
-            Tem obra ou ampliação que não está na matrícula
+        <Grupo n={2} titulo="A sua compra (para o imposto)">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <CampoDinheiro id="sv-compra" rotulo="Quanto pagou" valor={compra} onChange={setCompra} />
+            <CampoMes id="sv-aquisicao" rotulo="Quando comprou" valor={aquisicao} onChange={setAquisicao} />
+            <CampoDinheiro id="sv-docs-compra" rotulo="Documentos (ITBI, cartório)" valor={docsCompra} onChange={setDocsCompra} />
+            <CampoDinheiro id="sv-reformas" rotulo="Reformas com nota" valor={reformas} onChange={setReformas} />
+          </div>
+          <Marcar marcado={unico} onChange={setUnico}>
+            É meu único imóvel <span className="text-ink-2">(e não vendi outro em 5 anos)</span>
           </Marcar>
-          <CampoDinheiro id="sv-preparacao" rotulo="Pintura, reparos e limpeza" ajuda="O que vai gastar para o imóvel aparecer bem nas fotos e na visita" valor={preparacao} onChange={setPreparacao} />
-          <Marcar
-            marcado={vazio}
-            onChange={setVazio}
-            extra={
-              <div className="flex flex-col gap-4">
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="sv-meses" className="text-[15px] font-semibold">
-                    Meses até vender
-                  </label>
-                  <input
-                    id="sv-meses"
-                    type="number"
-                    min="0"
-                    max="36"
-                    value={meses}
-                    onChange={(e) => setMeses(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-32 rounded-xl border-[1.5px] border-ink bg-surface px-4 py-3 font-display text-2xl"
-                  />
-                </div>
-                <CampoDinheiro id="sv-custo-mes" rotulo="IPTU, condomínio, luz e água por mês" valor={custoMes} onChange={setCustoMes} />
-              </div>
-            }
-          >
-            O imóvel vai ficar vazio até vender
+          <Marcar marcado={recompra} onChange={setRecompra}>
+            Vou comprar outro imóvel em 180 dias <span className="text-ink-2">(com todo o dinheiro)</span>
           </Marcar>
         </Grupo>
-        <Grupo n={4} titulo="Dívidas do imóvel">
-          <Marcar marcado={financiado} onChange={setFinanciado} extra={<CampoDinheiro id="sv-saldo" rotulo="Saldo para quitar" ajuda="Peça o valor de quitação ao seu banco: ele sai do preço no dia da venda" valor={saldo} onChange={setSaldo} />}>
-            Ainda estou pagando o financiamento
-          </Marcar>
-          <Marcar marcado={atrasados} onChange={setAtrasados} extra={<CampoDinheiro id="sv-dividas" rotulo="IPTU e condomínio atrasados" valor={dividas} onChange={setDividas} />}>
-            Tenho IPTU ou condomínio atrasado
-          </Marcar>
-        </Grupo>
-        <Grupo n={5} titulo="Imposto sobre o lucro">
-          <Marcar
-            marcado={comImposto}
-            onChange={setComImposto}
-            extra={
-              <div className="flex flex-col gap-4">
-                <CampoDinheiro id="sv-compra" rotulo="Quanto você pagou no imóvel" ajuda="O que consta na escritura e na sua declaração" valor={compra} onChange={setCompra} />
-                <CampoMes id="sv-aquisicao" rotulo="Quando comprou" valor={aquisicao} onChange={setAquisicao} />
-                <CampoDinheiro id="sv-reformas" rotulo="Reformas já feitas, com nota fiscal" valor={reformas} onChange={setReformas} />
-                <Marcar marcado={unico} onChange={setUnico}>
-                  É meu único imóvel e não vendi outro nos últimos 5 anos
-                </Marcar>
-                <Marcar marcado={recompra} onChange={setRecompra}>
-                  Vou usar todo o dinheiro em outro imóvel residencial em até 180 dias
-                </Marcar>
-              </div>
-            }
-          >
-            Calcular o imposto <span className="text-ink-2">(estimamos ITBI e cartório da sua compra em {virgula(PCT_CUSTOS_COMPRA)}%)</span>
-          </Marcar>
+        <Grupo n={3} titulo="Outros custos">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <CampoDinheiro id="sv-documentos" rotulo="Certidões" valor={documentos} onChange={setDocumentos} />
+            <CampoDinheiro id="sv-reparos" rotulo="Reparos e regularização" valor={reparos} onChange={setReparos} />
+            <CampoDinheiro id="sv-dividas" rotulo="Dívidas (financiamento, IPTU)" valor={dividas} onChange={setDividas} />
+          </div>
         </Grupo>
       </div>
       <div className="flex flex-col justify-start gap-3 self-start rounded-xl bg-mark p-5 md:sticky md:top-24">
@@ -617,25 +530,20 @@ export function SimuladorVenda() {
           {Math.round(r.fatia * 100)}% do preço anunciado. Custos da venda: <span className="whitespace-nowrap">{brl(r.totalCustos + r.imposto)}</span>.
         </span>
         <Conta linhas={conta} rotulo="A conta da venda" />
-        {pagamento === "financiado" ? (
-          <div className="flex flex-col gap-2 border-t border-ink/20 pt-3 text-sm">
-            <dl className="flex flex-col gap-1 text-[15px]">
-              <div className="flex justify-between gap-3">
-                <dt>À vista, do comprador</dt>
-                <dd className="font-semibold tabular-nums">{brl(aVista)}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt>Do banco, depois do registro</dt>
-                <dd className="font-semibold tabular-nums">{brl(doBanco)}</dd>
-              </div>
-            </dl>
-            {doBanco > r.fechado * 0.8 && <span className="font-semibold">O banco costuma financiar até 80%: a parte à vista precisa ser de pelo menos {brl(Math.ceil(r.fechado * 0.2))}.</span>}
-            <span>{QUANDO_RECEBE.financiado} Custos, imposto e quitação saem desses valores.</span>
-          </div>
-        ) : (
-          <span className="text-sm">{QUANDO_RECEBE.avista}</span>
+        {pagamento === "financiado" && (
+          <dl className="flex flex-col gap-1 border-t border-ink/20 pt-3 text-[15px]">
+            <div className="flex justify-between gap-3">
+              <dt>À vista, no sinal</dt>
+              <dd className="font-semibold tabular-nums">{brl(aVista)}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt>Do banco, após o registro</dt>
+              <dd className="font-semibold tabular-nums">{brl(doBanco)}</dd>
+            </div>
+            {doBanco > r.fechado * 0.8 && <dd className="text-sm font-semibold">O banco costuma financiar até 80%: o à vista precisa ser de {brl(Math.ceil(r.fechado * 0.2))} ou mais.</dd>}
+          </dl>
         )}
-        <span className="text-sm">Estimativa para você se planejar. Confirme comissão, certidões e imposto com o corretor, o cartório e um contador.</span>
+        <span className="text-sm">Estimativa. Confirme com o corretor, o cartório e um contador.</span>
       </div>
     </Card>
   );
