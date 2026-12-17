@@ -1,4 +1,5 @@
 import { PARAMS, type Params } from "./params";
+import { tarifaAvaliacao } from "./custos";
 
 export type Resposta = "sim" | "nao" | "naosei";
 
@@ -168,7 +169,10 @@ export type Resultado = Base & {
   mip: number;
   dfi: number;
   adm: number;
+  /** ITBI + cartório, em fração do imóvel (a avaliação vem à parte). */
   custoPct: number;
+  /** Tarifa de avaliação do banco, em R$. */
+  avaliacao: number;
   fgtsUse: number;
   fgtsNaEntrada: number;
   V: number; // valor do imóvel considerado
@@ -213,7 +217,9 @@ export function calcular(s: Perfil, p: Params = PARAMS): Resultado | Bloqueio {
   const mip = mipRate(idade);
   const dfi = p.dfi / 100;
   const adm = p.taxaAdm;
-  const custoPct = (p.itbi + p.cartorio + p.avaliacao) / 100;
+  // ITBI e cartório em % do imóvel; a tarifa de avaliação depende do valor financiado e da linha.
+  const custoPct = (p.itbi + p.cartorio) / 100;
+  const custosDe = (v: number, financiado: number) => custoPct * v + tarifaAvaliacao(financiado, prog.mcmv, p);
   const fgtsUse = s.fgtsOpt === "sim" && s.fgts3 === "sim" && s.imovel !== "sim" ? s.fgts : 0;
 
   let V: number, P: number, Pcap: number, base: number;
@@ -232,7 +238,7 @@ export function calcular(s: Perfil, p: Params = PARAMS): Resultado | Bloqueio {
     }
     const cabe = (v: number) => {
       const emp = Math.min(Pcap, prog.ltv * v);
-      return Math.max(0, v - emp - fgtsUse) + custoPct * v <= reserva;
+      return Math.max(0, v - emp - fgtsUse) + custosDe(v, emp) <= reserva;
     };
     if (cabe(Vbank)) Vbolso = Vbank;
     else {
@@ -261,7 +267,8 @@ export function calcular(s: Perfil, p: Params = PARAMS): Resultado | Bloqueio {
 
   const entrada = V - P;
   const entradaPadrao = V * (1 - prog.ltv);
-  const custos = custoPct * V;
+  const avaliacao = tarifaAvaliacao(P, prog.mcmv, p);
+  const custos = custoPct * V + avaliacao;
   const fgtsNaEntrada = Math.min(fgtsUse, entrada);
   const precisaDinheiro = entrada - fgtsNaEntrada + custos;
   const gap = Math.max(0, precisaDinheiro - reserva);
@@ -276,6 +283,7 @@ export function calcular(s: Perfil, p: Params = PARAMS): Resultado | Bloqueio {
     dfi,
     adm,
     custoPct,
+    avaliacao,
     fgtsUse,
     fgtsNaEntrada,
     V,
@@ -314,7 +322,7 @@ export function semEntrada(r: Resultado | Bloqueio): SemEntrada | null {
   const a = fatorParcela(r.prog.sistema, r.i, r.n);
   const V = Math.floor(Math.min((r.C - r.adm) / (a + r.mip + r.dfi), r.prog.teto) / 1000) * 1000;
   if (V < 30000) return null;
-  const custos = r.custoPct * V;
+  const custos = r.custoPct * V + tarifaAvaliacao(V, r.prog.mcmv);
   const falta = Math.max(0, custos - r.reserva);
   if (falta >= r.gap) return null;
   return { V, aval: V / r.prog.ltv, custos, falta, ltv: r.prog.ltv, comum: r.precisaDinheiro, gap: r.gap };
@@ -332,7 +340,7 @@ export function previaPrecoAvaliacao(r: Resultado, preco: number, avalPct: numbe
     aval,
     P,
     entrada,
-    custos: r.custoPct * preco,
+    custos: r.custoPct * preco + tarifaAvaliacao(P, r.prog.mcmv),
     parcela: P * (a + r.mip) + r.dfi * preco + r.adm,
     limitadoPelaRenda: P < pAval - 1,
     avalParaZerar: preco / r.prog.ltv,

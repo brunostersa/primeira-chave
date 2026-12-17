@@ -59,7 +59,7 @@ describe("motor de financiamento", () => {
     const r = ok(calcular({ ...PERFIL_EXEMPLO, reservaOpt: "nada", achou: "sim", valor: 100000, avaliou: true, avalReal: 150000 }));
     expect(r.P).toBeCloseTo(100000, 0);
     expect(r.entrada).toBeLessThan(1);
-    expect(r.gap).toBeCloseTo(5000, 0); // só ITBI + cartório + taxas
+    expect(r.gap).toBeCloseTo(6000, 0); // ITBI 3% + cartório 1,5% + avaliação 1,5% do financiado
   });
 
   it("SBPE usado financia 80%", () => {
