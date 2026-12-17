@@ -346,7 +346,7 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
     h1: "Simulador de venda de imóvel",
     ferramentaNoTopo: "simulador-venda",
     descricao: "Simulador de venda de imóvel: comissão do corretor, quem paga ITBI e cartório, certidões, dívidas e imposto, e quanto fica no seu bolso.",
-    resposta: "Informe o preço e como vai vender. O simulador de venda de imóvel tira a **comissão do corretor**, as **certidões** e as dívidas a quitar, e mostra **quanto fica no seu bolso**. Se quiser, inclua no fim o **[imposto sobre o lucro](g:ganho-de-capital)**.",
+    resposta: "Informe o preço e como vai vender. O simulador de venda de imóvel tira a **comissão do corretor**, as **certidões** e as dívidas a quitar, e mostra **quanto fica no seu bolso**, quanto o banco do comprador paga e quanto o comprador precisa ter, pela **[avaliação](g:avaliacao)**. Se quiser, inclua no fim o **[imposto sobre o lucro](g:ganho-de-capital)**.",
     secoes: [
       {
         titulo: "O que sai do preço na venda",

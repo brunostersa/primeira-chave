@@ -122,3 +122,50 @@ export type ModoVenda = keyof typeof MODOS_VENDA;
 
 /** Certidões do vendedor e do imóvel: estimativa para um casal, varia por estado e cartório. */
 export const DOCUMENTOS_PADRAO = 500;
+
+export type EntradaComprador = {
+  preco: number;
+  /** Comprador financia? Se não, paga tudo à vista. */
+  financia: boolean;
+  /** Valor que o engenheiro do banco dá ao imóvel. */
+  avaliacao: number;
+  /** Quanto da avaliação o banco empresta, de 0 a 1. */
+  cota: number;
+  /** % do preço de ITBI e de cartório (escritura e registro). */
+  itbiPct: number;
+  cartorioPct: number;
+  /** Tarifa de avaliação do banco, em % do preço. */
+  tarifaPct: number;
+  /** % do preço que o vendedor assumiu dos custos do comprador. */
+  assumidoPct: number;
+};
+
+export type ResultadoComprador = {
+  financiado: number;
+  entrada: number;
+  itbi: number;
+  cartorio: number;
+  tarifa: number;
+  /** O que o vendedor topou pagar dos custos acima. */
+  assumido: number;
+  /** Dinheiro do bolso do comprador: entrada + custos − o que o vendedor assumiu. */
+  total: number;
+  /** Quanto a avaliação abaixo do preço aumentou a entrada (0 se não aumentou). */
+  pesoAvaliacao: number;
+  /** Avaliação que faria o banco financiar o preço todo. */
+  avaliacaoParaZerar: number;
+};
+
+/** O lado de quem compra: o banco empresta a cota da avaliação, nunca mais que o preço. */
+export function ladoComprador(e: EntradaComprador): ResultadoComprador {
+  const preco = positivo(e.preco);
+  const cota = Math.min(1, positivo(e.cota));
+  const financiado = e.financia ? Math.min(cota * positivo(e.avaliacao), preco) : 0;
+  const entrada = preco - financiado;
+  const itbi = (preco * positivo(e.itbiPct)) / 100;
+  const cartorio = (preco * positivo(e.cartorioPct)) / 100;
+  const tarifa = e.financia ? (preco * positivo(e.tarifaPct)) / 100 : 0;
+  const assumido = Math.min(itbi + cartorio, (preco * positivo(e.assumidoPct)) / 100);
+  const pesoAvaliacao = e.financia ? Math.max(0, Math.min(cota * preco, preco) - financiado) : 0;
+  return { financiado, entrada, itbi, cartorio, tarifa, assumido, total: entrada + itbi + cartorio + tarifa - assumido, pesoAvaliacao, avaliacaoParaZerar: cota > 0 ? preco / cota : 0 };
+}

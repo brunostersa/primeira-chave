@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { simularVenda, type EntradaVenda } from "./venda";
+import { ladoComprador, simularVenda, type EntradaVenda } from "./venda";
 
 const base: EntradaVenda = {
   anunciado: 300_000,
@@ -67,5 +67,37 @@ describe("simulador de venda", () => {
   it("ignora valores negativos", () => {
     const r = simularVenda({ ...base, documentos: -100, descontoPct: -5 });
     expect(r.liquido).toBe(300_000);
+  });
+});
+
+describe("lado do comprador", () => {
+  const base = { preco: 300_000, financia: true, avaliacao: 300_000, cota: 0.8, itbiPct: 3, cartorioPct: 1.5, tarifaPct: 0.5, assumidoPct: 0 };
+
+  it("avaliação igual ao preço: banco financia 80%", () => {
+    const r = ladoComprador(base);
+    expect(r.financiado).toBe(240_000);
+    expect(r.entrada).toBe(60_000);
+    expect(r.total).toBe(60_000 + 9_000 + 4_500 + 1_500);
+    expect(r.pesoAvaliacao).toBe(0);
+  });
+
+  it("avaliação abaixo do preço aumenta a entrada", () => {
+    const r = ladoComprador({ ...base, avaliacao: 270_000 });
+    expect(r.financiado).toBe(216_000);
+    expect(r.pesoAvaliacao).toBe(24_000);
+  });
+
+  it("avaliação alta financia até o preço, nunca mais", () => {
+    const r = ladoComprador({ ...base, avaliacao: 400_000 });
+    expect(r.financiado).toBe(300_000);
+    expect(r.entrada).toBe(0);
+    expect(r.avaliacaoParaZerar).toBe(375_000);
+  });
+
+  it("à vista: sem banco e sem tarifa; vendedor que assume o cartório abate", () => {
+    const r = ladoComprador({ ...base, financia: false, assumidoPct: 1.5 });
+    expect(r.financiado).toBe(0);
+    expect(r.tarifa).toBe(0);
+    expect(r.total).toBe(300_000 + 9_000);
   });
 });
