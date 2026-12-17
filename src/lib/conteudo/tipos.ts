@@ -69,8 +69,8 @@ export type Texto = {
   /** H1 da página quando diferente do título da árvore (que é curto, para menu e trilha). */
   h1?: string;
   descricao: string;
-  /** Sem a coluna lateral (ferramenta e termos): para ferramentas que precisam da largura toda. */
-  semLateral?: boolean;
+  /** Ferramenta logo abaixo do título, na largura toda: sem ilustração, índice nem coluna lateral. */
+  ferramentaNoTopo?: NomeCalculo;
   /** A resposta curta logo abaixo do título (número primeiro). */
   resposta: Rico;
   secoes: { titulo: string; blocos: Bloco[] }[];

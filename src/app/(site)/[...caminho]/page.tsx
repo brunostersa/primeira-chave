@@ -55,7 +55,7 @@ export default async function PaginaConteudo({ params }: Props) {
   }
   const t = TEXTOS[n.id];
   return (
-    <Guia id={n.id} h1={t.h1} semLateral={t.semLateral} faq={t.faq} indice={t.secoes.map((s) => s.titulo)} resposta={<Rico texto={t.resposta} />}>
+    <Guia id={n.id} h1={t.h1} topo={t.ferramentaNoTopo && <Calculo nome={t.ferramentaNoTopo} />} faq={t.faq} indice={t.secoes.map((s) => s.titulo)} resposta={<Rico texto={t.resposta} />}>
       <Secoes secoes={t.secoes} pagina={n.id} />
     </Guia>
   );

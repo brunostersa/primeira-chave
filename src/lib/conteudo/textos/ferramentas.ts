@@ -344,11 +344,10 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
   "simulador-venda": {
     tituloSeo: "Simulador de venda de imóvel: quanto fica no seu bolso",
     h1: "Simulador de venda de imóvel",
-    semLateral: true,
+    ferramentaNoTopo: "simulador-venda",
     descricao: "Simulador de venda de imóvel: desconto na negociação, comissão do corretor, certidões, quem paga o cartório, dívidas e imposto, e o que fica no seu bolso.",
     resposta: "Informe o preço e como vai vender. O simulador de venda de imóvel tira o **desconto da negociação**, a **comissão do corretor**, as **certidões** e as dívidas a quitar, e mostra **quanto fica no seu bolso**. Se quiser, inclua no fim o **[imposto sobre o lucro](g:ganho-de-capital)**.",
     secoes: [
-      { titulo: "Simule a sua venda", blocos: [{ calculo: "simulador-venda" }] },
       {
         titulo: "O que sai do preço na venda",
         blocos: [
