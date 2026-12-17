@@ -414,7 +414,7 @@ const QUEM_PAGA: Record<QuemPaga, { rotulo: string; resumo: string; pct: number 
 
 type Pagamento = "financiado" | "avista";
 const QUANDO_RECEBE: Record<Pagamento, string> = {
-  financiado: "Comprador financiado: você recebe o sinal na promessa e o resto quando o banco dele paga, depois do registro do contrato (em geral 30 a 60 dias depois de assinar).",
+  financiado: "A parte à vista chega no sinal ou na assinatura; a do banco, depois do registro do contrato (em geral 30 a 60 dias depois de assinar).",
   avista: "Comprador à vista: você recebe na escritura, ou parte no sinal e o resto na escritura, como estiver no contrato.",
 };
 
@@ -431,6 +431,7 @@ export function SimuladorVenda() {
   const [anuncios, setAnuncios] = useState<number>(MODOS_VENDA.corretor.anuncios);
   const [quemPaga, setQuemPaga] = useState<QuemPaga>("comprador");
   const [pagamento, setPagamento] = useState<Pagamento>("financiado");
+  const [entrada, setEntrada] = useState(70_000);
   const [documentos, setDocumentos] = useState(DOCUMENTOS_PADRAO);
   const [temRegularizar, setTemRegularizar] = useState(false);
   const [regularizacao, setRegularizacao] = useState(3_000);
@@ -503,6 +504,8 @@ export function SimuladorVenda() {
   }
   for (const q of r.quitacoes) conta.push({ sinal: "−", rotulo: q.rotulo, valor: q.valor });
   conta.push({ sinal: "=", rotulo: "Fica no seu bolso", valor: r.liquido, final: true });
+  const aVista = Math.min(Math.max(0, entrada), r.fechado);
+  const doBanco = r.fechado - aVista;
 
   const modos = (Object.keys(MODOS_VENDA) as ModoVenda[]).map((id) => ({ id, rotulo: MODOS_VENDA[id].rotulo, resumo: MODOS_VENDA[id].resumo }));
 
@@ -535,6 +538,15 @@ export function SimuladorVenda() {
               { id: "avista", rotulo: "À vista", resumo: "Recebe mais rápido. Costuma pedir mais desconto." },
             ]}
           />
+          {pagamento === "financiado" && (
+            <CampoDinheiro
+              id="sv-entrada"
+              rotulo="Quanto o comprador paga à vista"
+              ajuda="Sinal e entrada, do bolso dele. O banco paga o resto depois do registro"
+              valor={entrada}
+              onChange={setEntrada}
+            />
+          )}
         </Grupo>
         <Grupo n={3} titulo="Documentos e preparação">
           <CampoDinheiro id="sv-documentos" rotulo="Certidões e documentos" ajuda="Matrícula atualizada com ônus, certidões de ações e protestos, IPTU e condomínio. Varia por estado e cartório" valor={documentos} onChange={setDocumentos} />
@@ -605,7 +617,24 @@ export function SimuladorVenda() {
           {Math.round(r.fatia * 100)}% do preço anunciado. Custos da venda: <span className="whitespace-nowrap">{brl(r.totalCustos + r.imposto)}</span>.
         </span>
         <Conta linhas={conta} rotulo="A conta da venda" />
-        <span className="text-sm">{QUANDO_RECEBE[pagamento]}</span>
+        {pagamento === "financiado" ? (
+          <div className="flex flex-col gap-2 border-t border-ink/20 pt-3 text-sm">
+            <dl className="flex flex-col gap-1 text-[15px]">
+              <div className="flex justify-between gap-3">
+                <dt>À vista, do comprador</dt>
+                <dd className="font-semibold tabular-nums">{brl(aVista)}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt>Do banco, depois do registro</dt>
+                <dd className="font-semibold tabular-nums">{brl(doBanco)}</dd>
+              </div>
+            </dl>
+            {doBanco > r.fechado * 0.8 && <span className="font-semibold">O banco costuma financiar até 80%: a parte à vista precisa ser de pelo menos {brl(Math.ceil(r.fechado * 0.2))}.</span>}
+            <span>{QUANDO_RECEBE.financiado} Custos, imposto e quitação saem desses valores.</span>
+          </div>
+        ) : (
+          <span className="text-sm">{QUANDO_RECEBE.avista}</span>
+        )}
         <span className="text-sm">Estimativa para você se planejar. Confirme comissão, certidões e imposto com o corretor, o cartório e um contador.</span>
       </div>
     </Card>
