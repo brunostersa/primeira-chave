@@ -12,6 +12,7 @@ export type NomeCalculo =
   | "sac-x-price"
   | "calculadora-itbi"
   | "calculadora-ganho-capital"
+  | "simulador-venda"
   | "calculadora-custos"
   | "tabela-registro-sp"
   | "tabela-registro-go"
