@@ -410,7 +410,7 @@
     "titulo": "Arrume a casa",
     "data": "2026-12-17",
     "hora": "12:00",
-    "status": "aprovado",
+    "status": "publicado",
     "imagens": [
       "https://primeirachave.com.br/ig/28-1.jpg",
       "https://primeirachave.com.br/ig/28-2.jpg",
@@ -420,7 +420,8 @@
       "https://primeirachave.com.br/ig/28-6.jpg"
     ],
     "legenda": "O melhor momento de começar a comprar é de 3 a 6 meses antes de pedir o financiamento.\n\nQuatro coisas, nesta ordem: nome limpo, parcelas sob controle, dinheiro para entrada e custos, e saber se o FGTS entra.\n\nUma parcela de R$ 300 pode tirar uns R$ 40 mil do seu crédito. Por isso a ordem importa.\n\nSalva e veja o seu ponto de partida no simulador: link na bio.\n\n#primeiroimovel #financiamentoimobiliario #casapropria #comprarimovel #nomelimpo #fgts",
-    "comentario": "Exemplo da parcela: renda de R$ 6.000, MCMV Faixa 3 (8,16% a.a.), 35 anos, PRICE. Crédito de R$ 239.772 sem a parcela e R$ 199.247 com ela. Conteúdo educativo, não é aprovação."
+    "comentario": "Exemplo da parcela: renda de R$ 6.000, MCMV Faixa 3 (8,16% a.a.), 35 anos, PRICE. Crédito de R$ 239.772 sem a parcela e R$ 199.247 com ela. Conteúdo educativo, não é aprovação.",
+    "media_id": "18043347161898092"
   },
   {
     "n": 29,
