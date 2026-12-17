@@ -113,8 +113,8 @@ export function simularVenda(e: EntradaVenda): ResultadoVenda {
 
 /** Os jeitos de vender mais comuns, com o que costumam custar. Valores de partida, todos editáveis. */
 export const MODOS_VENDA = {
-  corretor: { rotulo: "Com corretor", resumo: "Ele anuncia, mostra e cuida dos papéis.", corretagemPct: 6, anuncios: 0, mesesParado: 4 },
-  exclusividade: { rotulo: "Imobiliária com exclusividade", resumo: "Só uma imobiliária anuncia, por um prazo. Dá para negociar uma comissão menor em troca.", corretagemPct: 5, anuncios: 0, mesesParado: 4 },
+  corretor: { rotulo: "Com corretor", resumo: "Ele anuncia, mostra e cuida dos papéis.", corretagemPct: 5, anuncios: 0, mesesParado: 4 },
+  exclusividade: { rotulo: "Imobiliária com exclusividade", resumo: "Só uma imobiliária anuncia, por um prazo.", corretagemPct: 5, anuncios: 0, mesesParado: 4 },
   direto: { rotulo: "Vender sozinho", resumo: "Sem comissão, mas você anuncia, mostra e cuida dos papéis.", corretagemPct: 0, anuncios: 600, mesesParado: 6 },
 } as const;
 
