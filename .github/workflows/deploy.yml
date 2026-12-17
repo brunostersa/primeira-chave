@@ -56,3 +56,9 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_DIR: ${{ secrets.FTP_DIR }}
         run: node scripts/deploy-ftp.mjs
+
+      # Avisa o Bing (e quem usa IndexNow) das páginas que mudaram: é de onde o ChatGPT e o Copilot buscam.
+      - name: Avisar buscadores (IndexNow)
+        if: steps.ftp.outputs.pronto == 'true'
+        continue-on-error: true
+        run: node scripts/indexnow.mjs
