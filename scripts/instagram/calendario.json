@@ -925,12 +925,13 @@
     "titulo": "Lista: antes de visitar imóvel",
     "data": "2026-12-18",
     "hora": "12:00",
-    "status": "aprovado",
+    "status": "publicado",
     "imagens": [],
     "legenda": "Antes de visitar o primeiro imóvel, faça isto:\n\n1. Descubra quanto o banco te empresta: é ele que define o preço que dá para buscar.\n2. Puxe o Registrato (é de graça, do Banco Central) e veja se tem dívida no seu nome.\n3. Separe uns 5% do valor do imóvel para o ITBI e o cartório.\n4. Junte os documentos de renda.\n\nVisitar sem isso é se apaixonar por um imóvel que não cabe.\n\nSalve. Descubra o seu número no link da bio.\n\nConteúdo educativo. Não é aprovação de crédito.\n\n#primeiroimovel #financiamentoimobiliario #minhacasaminhavida #casapropria #comprarimovel",
     "comentario": "Simule a sua parcela: primeirachave.com.br/simulador-financiamento-caixa (estimativa educativa, não é aprovação).",
     "video": "https://primeirachave.com.br/ig/reel-63-lista-antes-de-visitar.mp4",
-    "capa_ms": 10000
+    "capa_ms": 10000,
+    "media_id": "18086141018741837"
   },
   {
     "n": 64,
