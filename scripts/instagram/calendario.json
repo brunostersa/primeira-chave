@@ -939,12 +939,13 @@
     "titulo": "Busca: autônomo consegue financiar?",
     "data": "2026-12-21",
     "hora": "12:00",
-    "status": "aprovado",
+    "status": "publicado",
     "imagens": [],
     "legenda": "Autônomo consegue financiar? Consegue, se provar a renda.\n\nLeve os extratos bancários dos últimos 6 meses e a declaração do imposto de renda. MEI leva também os comprovantes do DAS. A renda que não aparece na conta não conta: se você recebe em dinheiro vivo, comece a depositar já.\n\nQuem comprova R$ 3.000 por mês pode ter parcela de até R$ 900 (30% da renda).\n\nE no seu caso? Descubra no link da bio.\n\nValores estimados com base nas regras de financiamento da Caixa (Minha Casa Minha Vida) vigentes em novembro de 2026. As regras podem mudar a qualquer momento. Não é aprovação de crédito.\n\n#primeiroimovel #financiamentoimobiliario #minhacasaminhavida #casapropria #comprarimovel #autonomo #mei",
     "comentario": "Cada banco pode pedir documentos a mais para autônomo e MEI. Simule a sua parcela: primeirachave.com.br/simulador-financiamento-caixa (estimativa educativa, não é aprovação).",
     "video": "https://primeirachave.com.br/ig/reel-64-busca-autonomo.mp4",
-    "capa_ms": 22800
+    "capa_ms": 22800,
+    "media_id": "18112215290205412"
   },
   {
     "n": 65,
