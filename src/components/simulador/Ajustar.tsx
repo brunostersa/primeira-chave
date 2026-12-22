@@ -8,9 +8,14 @@ import { brl, digitos, milhar, pct } from "@/lib/format";
 import { REGRAS_MES_CURTO } from "@/lib/conteudo/regras";
 
 type Props = {
+  /** O H1 da página: com ele, o painel abre a tela do simulador (e o resumo preso some no computador). */
+  titulo?: string;
+  /** Os números ainda são os do exemplo. */
+  exemplo?: boolean;
   perfil: Perfil;
   r: R | Bloqueio;
   mudar: (patch: Partial<Perfil>) => void;
+  /** Volta para os números do exemplo. */
   onRefazer: () => void;
   /** As dívidas já ocupam o limite: os números são os de depois de quitá-las. */
   quitando?: boolean;
@@ -18,18 +23,18 @@ type Props = {
 };
 
 /**
- * O painel do resultado. A entrada tem só 4 perguntas; aqui a pessoa mexe nos números,
- * conta do imóvel em vista (preço e avaliação) e completa o que ficou de fora. Tudo
- * recalcula na hora. O resumo no topo fica preso na tela enquanto o painel está à vista.
+ * Os controles do simulador. Só o que mexe de verdade no número fica à vista (quem compra,
+ * renda, idade, dinheiro guardado, FGTS e o imóvel); o resto fica em "Mais detalhes".
+ * Tudo recalcula na hora.
  */
-export function Ajustar({ perfil, r, mudar, onRefazer, quitando, className }: Props) {
-  const [aberto, setAberto] = useState(false);
+export function Ajustar({ titulo, exemplo, perfil, r, mudar, onRefazer, quitando, className }: Props) {
+  const [detalhes, setDetalhes] = useState(false);
   const avisoFaixa = useAvisoFaixa(r);
   const ajustados = useRef(new Set<string>());
 
-  // Quem chega pelo "Mudar minhas respostas" vê também as respostas já dadas.
+  // Quem chega por um atalho do resultado ("Mudar meus números") vê também os detalhes.
   useEffect(() => {
-    const abrir = () => setAberto(true);
+    const abrir = () => setDetalhes(true);
     window.addEventListener("ajustar:abrir", abrir);
     return () => window.removeEventListener("ajustar:abrir", abrir);
   }, []);
@@ -43,31 +48,28 @@ export function Ajustar({ perfil, r, mudar, onRefazer, quitando, className }: Pr
   };
 
   const junto = perfil.quem === "junto";
+  const temFgts = perfil.fgtsOpt === "sim" || perfil.fgtsOpt === "naosei";
   const extras = respostasExtras(perfil, junto);
-  const pendentes = extras.filter((e) => e.valor === null && e.mostrar);
-  const dadas = extras.filter((e) => e.valor !== null && e.mostrar);
+  const pendentes = extras.filter((e) => e.valor === null).length + (temFgts && perfil.fgts3 === null ? 1 : 0);
 
   // Por que o FGTS informado não entrou na conta (a regra pede os 3 anos e nenhum imóvel no nome).
   const fgtsFora =
-    perfil.fgtsOpt === "sim" && perfil.fgts > 0
-      ? perfil.fgts3 === null
-        ? "Ainda fora da conta: confirme os 3 anos de carteira abaixo."
-        : perfil.fgts3 !== "sim"
-          ? "Fora da conta: o FGTS só entra na compra com 3 anos de carteira, somando os empregos."
-          : perfil.imovel === "sim"
-            ? "Fora da conta: quem tem imóvel residencial na cidade onde mora ou trabalha (ou nas vizinhas), ou um financiamento ativo pelo SFH, não usa o FGTS na compra. Se o seu imóvel fica em outra cidade, o FGTS pode entrar."
-            : null
+    perfil.fgtsOpt === "sim" && perfil.fgts > 0 && perfil.fgts3 === "sim" && perfil.imovel === "sim"
+      ? "Fora da conta: quem tem imóvel residencial na cidade onde mora ou trabalha (ou nas vizinhas), ou um financiamento ativo pelo SFH, não usa o FGTS na compra. Se o seu imóvel fica em outra cidade, o FGTS pode entrar."
       : null;
 
   return (
     <section id="ajustar" aria-labelledby="ajustar-titulo" className={cn("scroll-mt-20 rounded-[var(--radius-card)] border-[1.5px] border-ink bg-surface", className)}>
-      <Resumo r={r} quitando={quitando} faltam={pendentes.length} />
+      <Resumo r={r} quitando={quitando} faltam={pendentes} className={titulo ? "lg:hidden" : undefined} />
 
-      <div className="flex flex-col gap-1 px-5 pt-4 sm:px-6">
+      <div className="flex flex-col gap-1.5 px-5 pt-4 sm:px-6">
+        {titulo && <h1 className="font-mono text-xs uppercase tracking-[0.07em] text-ink-2">{titulo}</h1>}
         <h2 id="ajustar-titulo" className="font-display text-2xl font-semibold">
-          Ajuste e veja na hora
+          Seus números
         </h2>
-        <p className="text-[15px] text-ink-2">Mude qualquer resposta aqui, sem refazer as perguntas.</p>
+        <p className="text-[15px] text-ink-2">
+          {exemplo ? "Começamos com um exemplo. Troque pelos seus números e o resultado muda na hora." : "Mude qualquer número e o resultado muda na hora."}
+        </p>
       </div>
 
       {avisoFaixa && (
@@ -76,21 +78,7 @@ export function Ajustar({ perfil, r, mudar, onRefazer, quitando, className }: Pr
         </p>
       )}
 
-      {pendentes.length > 0 && (
-        <div id="completar" className="mx-5 mt-4 flex scroll-mt-24 flex-col gap-4 rounded-xl bg-mark-soft p-4 sm:mx-6">
-          <div>
-            <p className="font-semibold">Deixe o número mais preciso</p>
-            <p className="text-sm text-ink-2">
-              {pendentes.length === 1 ? "Falta 1 resposta." : `Faltam ${pendentes.length} respostas.`} Um toque em cada.
-            </p>
-          </div>
-          {pendentes.map((e) => (
-            <Escolha key={e.chave} rotulo={e.rotulo} ajuda={e.ajuda} valor={e.valor} opcoes={e.opcoes} onChange={(v) => ajustar(e.chave, e.patch(v))} />
-          ))}
-        </div>
-      )}
-
-      <Bloco titulo="Seus números">
+      <div className="mx-5 mt-4 flex flex-col gap-5 sm:mx-6">
         <Escolha
           rotulo="Vai comprar"
           valor={perfil.quem}
@@ -103,11 +91,20 @@ export function Ajustar({ perfil, r, mudar, onRefazer, quitando, className }: Pr
         <AjusteDinheiro
           id="ajuste-renda"
           rotulo={junto ? "Renda somada por mês" : "Renda por mês"}
+          ajuda="Antes dos descontos."
           valor={perfil.renda}
           min={1000}
           max={30000}
           passo={100}
           onChange={(v) => ajustar("renda", { renda: v })}
+        />
+        <AjusteNumero
+          id="ajuste-idade"
+          rotulo={junto ? "Idade de quem é mais velho" : "Sua idade"}
+          valor={perfil.idade ?? 30}
+          min={18}
+          max={80}
+          onChange={(v) => ajustar("idade", { idade: v })}
         />
         <AjusteDinheiro
           id="ajuste-reserva"
@@ -134,27 +131,20 @@ export function Ajustar({ perfil, r, mudar, onRefazer, quitando, className }: Pr
             })
           }
         />
-        <AjusteNumero
-          id="ajuste-idade"
-          rotulo={junto ? "Idade de quem é mais velho" : "Sua idade"}
-          valor={perfil.idade ?? 30}
-          min={18}
-          max={80}
-          onChange={(v) => ajustar("idade", { idade: v })}
-        />
-        {perfil.dividasOpt === "sim" && (
-          <AjusteDinheiro
-            id="ajuste-dividas"
-            rotulo="Parcelas que já paga por mês"
-            ajuda="Carro, empréstimo, consignado, cartão parcelado."
-            valor={perfil.dividas}
-            min={0}
-            max={Math.max(1000, Math.round((perfil.renda * 0.5) / 100) * 100)}
-            passo={50}
-            onChange={(v) => ajustar("dividas", { dividas: v })}
+        {temFgts && (
+          <Escolha
+            rotulo="3 anos ou mais de carteira assinada, somando os empregos?"
+            ajuda={perfil.fgts3 && perfil.fgts3 !== "sim" ? "Sem os 3 anos, o FGTS fica fora da compra." : "É a regra pra usar o FGTS na compra."}
+            valor={perfil.fgts3}
+            opcoes={[
+              ["sim", "Sim"],
+              ["nao", "Não"],
+              ["naosei", "Não sei"],
+            ]}
+            onChange={(v) => ajustar("fgts3", { fgts3: v })}
           />
         )}
-      </Bloco>
+      </div>
 
       <Bloco titulo="O imóvel">
         <Escolha
@@ -172,80 +162,101 @@ export function Ajustar({ perfil, r, mudar, onRefazer, quitando, className }: Pr
             })
           }
         />
-        {perfil.achou === "sim" ? (
-          <>
-            <AjusteDinheiro
-              id="ajuste-preco"
-              rotulo="Preço pedido pelo vendedor"
-              valor={perfil.valor}
-              min={30000}
-              max={1500000}
-              passo={5000}
-              onChange={(v) => ajustar("preco", { valor: v })}
-            />
-            <Escolha
-              rotulo="Ele é"
-              valor={perfil.tipo}
-              opcoes={[
-                ["usado", "Usado"],
-                ["novo", "Novo"],
-              ]}
-              onChange={(v) => ajustar("tipo", { tipo: v })}
-            />
-            <Escolha
-              rotulo="O banco já avaliou esse imóvel?"
-              ajuda="Ele financia sobre o valor da avaliação, sem passar do preço."
-              valor={perfil.avaliou ? "sim" : "nao"}
-              opcoes={[
-                ["nao", "Ainda não"],
-                ["sim", "Sim, tenho o laudo"],
-              ]}
-              onChange={(v) => ajustar("avaliou", { avaliou: v === "sim", ...(v === "sim" && !perfil.avalReal ? { avalReal: perfil.valor } : {}) })}
-            />
-            {perfil.avaliou && (
-              <>
-                <AjusteDinheiro
-                  id="ajuste-avaliacao"
-                  rotulo="Valor da avaliação"
-                  valor={perfil.avalReal}
-                  min={Math.round((perfil.valor * 0.5) / 1000) * 1000}
-                  max={Math.max(60000, Math.round((perfil.valor * 1.5) / 1000) * 1000)}
-                  passo={1000}
-                  onChange={(v) => ajustar("avaliacao", { avalReal: v })}
-                />
-                <DicaAvaliacao preco={perfil.valor} avaliacao={perfil.avalReal} />
-              </>
-            )}
-          </>
-        ) : (
-          <p className="text-[15px] text-ink-2">A conta mostra até quanto você pode buscar. Achou um? Marque &ldquo;Sim&rdquo; e veja a conta dele.</p>
+        {perfil.achou === "sim" && (
+          <AjusteDinheiro
+            id="ajuste-preco"
+            rotulo="Preço pedido"
+            valor={perfil.valor}
+            min={30000}
+            max={1500000}
+            passo={5000}
+            onChange={(v) => ajustar("preco", { valor: v })}
+          />
         )}
       </Bloco>
 
       <details
-        open={aberto}
-        onToggle={(e) => setAberto((e.currentTarget as HTMLDetailsElement).open)}
-        className="group mx-5 border-t border-line sm:mx-6"
+        id="mais-detalhes"
+        open={detalhes}
+        onToggle={(e) => setDetalhes((e.currentTarget as HTMLDetailsElement).open)}
+        className="group mx-5 mt-5 scroll-mt-24 border-t border-line sm:mx-6"
       >
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between py-3 font-semibold [&::-webkit-details-marker]:hidden">
-          {dadas.length ? "Mudar outras respostas" : "Refazer as perguntas"}
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 [&::-webkit-details-marker]:hidden">
+          <span className="flex flex-col">
+            <span className="font-semibold">Mais detalhes</span>
+            <span className="text-sm text-ink-2">
+              {pendentes > 0 ? `Opcional. ${pendentes === 1 ? "1 resposta deixa" : `${pendentes} respostas deixam`} o número mais preciso.` : "Dívidas, nome, imóvel no nome e avaliação do banco."}
+            </span>
+          </span>
           <span aria-hidden className="font-mono text-lg transition-transform group-open:rotate-45">
             +
           </span>
         </summary>
         <div className="flex flex-col gap-5 pb-4">
-          {dadas.map((e) => (
-            <Escolha key={e.chave} rotulo={e.rotulo} valor={e.valor} opcoes={e.opcoes} onChange={(v) => ajustar(e.chave, e.patch(v))} />
+          {extras.map((e) => (
+            <Escolha key={e.chave} rotulo={e.rotulo} ajuda={e.ajuda} valor={e.valor} opcoes={e.opcoes} onChange={(v) => ajustar(e.chave, e.patch(v))} />
           ))}
-          <button type="button" onClick={onRefazer} className="self-start text-[15px] font-semibold underline underline-offset-4">
-            Prefiro refazer as perguntas do começo
-          </button>
+          {perfil.dividasOpt === "sim" && (
+            <AjusteDinheiro
+              id="ajuste-dividas"
+              rotulo="Parcelas que já paga por mês"
+              valor={perfil.dividas}
+              min={0}
+              max={Math.max(1000, Math.round((perfil.renda * 0.5) / 100) * 100)}
+              passo={50}
+              onChange={(v) => ajustar("dividas", { dividas: v })}
+            />
+          )}
+          {perfil.achou === "sim" && (
+            <>
+              <Escolha
+                rotulo="O imóvel é"
+                valor={perfil.tipo}
+                opcoes={[
+                  ["usado", "Usado"],
+                  ["novo", "Novo"],
+                ]}
+                onChange={(v) => ajustar("tipo", { tipo: v })}
+              />
+              <Escolha
+                rotulo="O banco já avaliou esse imóvel?"
+                ajuda="Ele financia sobre o valor da avaliação, sem passar do preço."
+                valor={perfil.avaliou ? "sim" : "nao"}
+                opcoes={[
+                  ["nao", "Ainda não"],
+                  ["sim", "Sim, tenho o laudo"],
+                ]}
+                onChange={(v) => ajustar("avaliou", { avaliou: v === "sim", ...(v === "sim" && !perfil.avalReal ? { avalReal: perfil.valor } : {}) })}
+              />
+              {perfil.avaliou && (
+                <>
+                  <AjusteDinheiro
+                    id="ajuste-avaliacao"
+                    rotulo="Valor da avaliação"
+                    valor={perfil.avalReal}
+                    min={Math.round((perfil.valor * 0.5) / 1000) * 1000}
+                    max={Math.max(60000, Math.round((perfil.valor * 1.5) / 1000) * 1000)}
+                    passo={1000}
+                    onChange={(v) => ajustar("avaliacao", { avalReal: v })}
+                  />
+                  <DicaAvaliacao preco={perfil.valor} avaliacao={perfil.avalReal} />
+                </>
+              )}
+            </>
+          )}
         </div>
       </details>
 
-      <p className="border-t border-line px-5 py-3 text-sm text-muted sm:px-6">
-        Estimativa com base nas regras da Caixa e do MCMV de {REGRAS_MES_CURTO}, que podem mudar a qualquer momento. Não é aprovação de crédito.
-      </p>
+      <div className="flex flex-col gap-2 border-t border-line px-5 py-3 sm:px-6">
+        {!exemplo && (
+          <button type="button" onClick={onRefazer} className="self-start text-sm font-semibold underline underline-offset-4">
+            Voltar aos números do exemplo
+          </button>
+        )}
+        <p className="text-sm text-muted">
+          Estimativa com base nas regras da Caixa e do MCMV de {REGRAS_MES_CURTO}, que podem mudar a qualquer momento. Não é aprovação de crédito.
+        </p>
+      </div>
     </section>
   );
 }
@@ -264,50 +275,33 @@ type Extra = {
   rotulo: string;
   ajuda?: string;
   valor: string | null;
-  mostrar: boolean;
   opcoes: [string, string][];
   patch: (v: string) => Partial<Perfil>;
 };
 
-/** As respostas que ficaram fora da entrada curta. `valor === null`: ainda não respondida. */
+/** As respostas de "Mais detalhes". `valor === null`: ainda não respondida. */
 function respostasExtras(p: Perfil, junto: boolean): Extra[] {
-  const temFgts = p.fgtsOpt === "sim" || p.fgtsOpt === "naosei";
   return [
     {
       chave: "dividasOpt",
       rotulo: junto ? "Vocês pagam alguma parcela hoje?" : "Você paga alguma parcela hoje?",
       ajuda: "Carro, empréstimo, consignado, cartão parcelado. O banco desconta do espaço da parcela.",
       valor: p.dividasOpt,
-      mostrar: true,
       opcoes: [
         ["nao", "Não pago"],
         ["sim", "Sim, pago"],
       ],
       patch: (v) => {
-        // "Sim" abre o campo do valor em "Seus números": leva a pessoa até ele.
+        // "Sim" abre o campo do valor logo abaixo: leva a pessoa até ele.
         if (v === "sim") setTimeout(() => irParaAjuste("ajuste-dividas"), 60);
         return { dividasOpt: v as Perfil["dividasOpt"], ...(v === "nao" ? { dividas: 0 } : {}) };
       },
-    },
-    {
-      chave: "fgts3",
-      rotulo: "Somando os empregos, tem 3 anos ou mais de carteira assinada?",
-      ajuda: "É a regra pra usar o FGTS na compra.",
-      valor: p.fgts3,
-      mostrar: temFgts,
-      opcoes: [
-        ["sim", "Sim"],
-        ["nao", "Não"],
-        ["naosei", "Não sei"],
-      ],
-      patch: (v) => ({ fgts3: v as Perfil["fgts3"] }),
     },
     {
       chave: "imovel",
       rotulo: junto ? "Algum de vocês já tem imóvel no nome?" : "Você já tem algum imóvel no seu nome?",
       ajuda: "Conta imóvel residencial ou financiamento habitacional. Quem tem não entra no Minha Casa Minha Vida.",
       valor: p.imovel,
-      mostrar: true,
       opcoes: [
         ["nao", "Não"],
         ["sim", "Sim"],
@@ -319,7 +313,6 @@ function respostasExtras(p: Perfil, junto: boolean): Extra[] {
       rotulo: "Seu nome está limpo?",
       ajuda: "Com o nome negativado, o banco recusa o crédito.",
       valor: p.nome,
-      mostrar: true,
       opcoes: [
         ["sim", "Sim"],
         ["nao", "Tenho restrição"],
@@ -350,7 +343,7 @@ function DicaAvaliacao({ preco, avaliacao }: { preco: number; avaliacao: number 
 }
 
 /** O número principal, preso no alto da tela enquanto o painel está à vista. */
-function Resumo({ r, quitando, faltam }: { r: R | Bloqueio; quitando?: boolean; faltam: number }) {
+function Resumo({ r, quitando, faltam, className }: { r: R | Bloqueio; quitando?: boolean; faltam: number; className?: string }) {
   let rotulo: string;
   let numero: string;
   let fatos: string[] = [];
@@ -371,7 +364,7 @@ function Resumo({ r, quitando, faltam }: { r: R | Bloqueio; quitando?: boolean; 
     }
   }
   return (
-    <div aria-live="polite" className="sticky top-16 z-10 flex flex-col rounded-t-[calc(var(--radius-card)-2px)] border-b-[1.5px] border-ink bg-mark px-5 py-3 sm:px-6 lg:top-0">
+    <div aria-live="polite" className={cn("sticky top-16 z-10 flex flex-col rounded-t-[calc(var(--radius-card)-2px)] border-b-[1.5px] border-ink bg-mark px-5 py-3 sm:px-6 lg:top-0", className)}>
       <span className="text-[13px]">{rotulo}</span>
       <b className="font-display text-[26px] leading-tight tabular-nums">{numero}</b>
       {fatos.length > 0 && (
@@ -382,7 +375,7 @@ function Resumo({ r, quitando, faltam }: { r: R | Bloqueio; quitando?: boolean; 
         </span>
       )}
       {faltam > 0 && (
-        <a href="#completar" className="mt-1.5 self-start text-[13px] font-semibold underline underline-offset-2">
+        <a href="#mais-detalhes" onClick={() => window.dispatchEvent(new Event("ajustar:abrir"))} className="mt-1.5 self-start text-[13px] font-semibold underline underline-offset-2">
           Estimativa inicial: {faltam === 1 ? "falta 1 resposta" : `faltam ${faltam} respostas`} ↓
         </a>
       )}

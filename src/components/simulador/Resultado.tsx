@@ -30,17 +30,26 @@ import { Deslizador } from "./campos";
 import { Ajustar, irParaAjuste } from "./Ajustar";
 
 /**
- * No celular, uma coluna: resposta, painel de ajuste, o resto. No computador, o painel
- * vai para a direita e fica parado na tela enquanto o resultado rola à esquerda.
+ * Tela inteira (página do simulador): no computador, os controles ficam à esquerda, parados
+ * na tela, e o resultado ao lado, atualizando na hora. No celular, uma coluna: controles
+ * (com o número principal preso no alto), resposta, o resto.
+ * Embutido num guia, é sempre uma coluna só.
  */
-const GRADE = "mx-auto grid max-w-3xl gap-8 px-4 py-10 sm:px-6 lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-x-10";
-const CABECA = "flex flex-col gap-4 lg:col-start-1 lg:row-start-1";
-const RESTO = "flex flex-col gap-8 lg:col-start-1 lg:row-start-2";
-const PAINEL = "lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto";
+const LAYOUT = {
+  inteiro: {
+    grade: "mx-auto grid max-w-[1400px] gap-8 px-4 py-6 sm:px-6 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-[420px_minmax(0,1fr)] lg:gap-x-12 lg:py-8",
+    cabeca: "flex flex-col gap-4 lg:col-start-2 lg:row-start-1",
+    resto: "flex flex-col gap-8 lg:col-start-2 lg:row-start-2",
+    painel: "lg:sticky lg:top-20 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto",
+  },
+  embutido: { grade: "flex flex-col gap-8 p-4 sm:p-6", cabeca: "flex flex-col gap-4", resto: "flex flex-col gap-8", painel: "" },
+};
 
-type Props = { perfil: Perfil; exemplo: boolean; mudar: (patch: Partial<Perfil>) => void; onRefazer: () => void };
+type Props = { titulo?: string; perfil: Perfil; exemplo: boolean; mudar: (patch: Partial<Perfil>) => void; onRefazer: () => void };
 
-export function Resultado({ perfil, exemplo, mudar, onRefazer }: Props) {
+export function Resultado({ titulo, perfil, exemplo, mudar, onRefazer }: Props) {
+  const inteiro = !!titulo;
+  const { grade: GRADE, cabeca: CABECA, resto: RESTO, painel: PAINEL } = LAYOUT[inteiro ? "inteiro" : "embutido"];
   const [poup, setPoup] = useState(1500);
   const r0 = calcular(perfil);
   // Dívidas que já ocupam todo o limite da parcela não encerram a simulação: o resultado sai
@@ -56,17 +65,21 @@ export function Resultado({ perfil, exemplo, mudar, onRefazer }: Props) {
     });
   tarefas.splice(3);
 
+  // Na tela inteira os controles vêm primeiro (ou ao lado): o atalho até eles só serve embutido.
   const topo = (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className={cn("flex flex-wrap items-center justify-between gap-3", inteiro && "hidden")}>
       {exemplo ? (
         <p className="rounded-lg bg-mark-soft px-3 py-2 text-sm">Exemplo: casal, 31 anos, renda de R$ 6.000.</p>
       ) : (
         <span />
       )}
       <Button variant="link" onClick={() => irParaAjuste()}>
-        {exemplo ? "Testar com os meus números" : "Mudar minhas respostas"}
+        {exemplo ? "Testar com os meus números" : "Mudar meus números"}
       </Button>
     </div>
+  );
+  const painel = (quitando?: boolean) => (
+    <Ajustar titulo={titulo} exemplo={exemplo} perfil={perfil} r={r} mudar={mudar} onRefazer={onRefazer} quitando={quitando} className={PAINEL} />
   );
 
   if (r.blocked) {
@@ -79,9 +92,10 @@ export function Resultado({ perfil, exemplo, mudar, onRefazer }: Props) {
     // (ex.: apagou a renda pra redigitar), o painel não é remontado e o campo não perde o foco.
     return (
       <section className={GRADE}>
+        {painel()}
         <div className={CABECA}>
           {topo}
-          <h1 className="font-display text-[clamp(32px,5vw,48px)] font-light leading-tight">{m[0]}</h1>
+          <h2 className="font-display text-[clamp(32px,5vw,48px)] font-light leading-tight">{m[0]}</h2>
           <Card variant="bad">{m[1]}</Card>
           {r.blocked === "valor" && (
             <Button className="self-start" onClick={() => irParaAjuste("ajuste-preco")}>
@@ -89,7 +103,6 @@ export function Resultado({ perfil, exemplo, mudar, onRefazer }: Props) {
             </Button>
           )}
         </div>
-        <Ajustar perfil={perfil} r={r} mudar={mudar} onRefazer={onRefazer} className={PAINEL} />
         <div className={RESTO}>
           <ProximoPasso tarefas={tarefas} />
         </div>
@@ -98,7 +111,7 @@ export function Resultado({ perfil, exemplo, mudar, onRefazer }: Props) {
   }
 
   const z = semEntrada(r);
-  const { titulo, sub } = resposta(r, z, semFolga);
+  const { titulo: manchete, sub } = resposta(r, z, semFolga);
   const sinais: { tom: "ok" | "warn" | "bad"; texto: string }[] = [
     semFolga
       ? { tom: "bad", texto: "Parcela: dívidas ocupam o limite" }
@@ -115,6 +128,7 @@ export function Resultado({ perfil, exemplo, mudar, onRefazer }: Props) {
 
   return (
     <section className={GRADE}>
+      {painel(semFolga)}
       <div className={CABECA}>
         {topo}
         <div className="flex flex-wrap gap-2">
@@ -134,12 +148,17 @@ export function Resultado({ perfil, exemplo, mudar, onRefazer }: Props) {
           </Card>
         )}
         {semFolga && <Eyebrow>Depois de quitar as parcelas de hoje</Eyebrow>}
-        <h1 className="font-display text-[clamp(32px,5.4vw,52px)] font-light leading-[1.05] [&_mark]:marca-texto [&_mark]:bg-transparent [&_mark]:font-semibold">{titulo}</h1>
+        <h2 aria-live="polite" className="font-display text-[clamp(32px,5.4vw,52px)] font-light leading-[1.05] [&_mark]:marca-texto [&_mark]:bg-transparent [&_mark]:font-semibold">{manchete}</h2>
         <p className="text-lg text-ink-2 [&_strong]:text-ink">{sub}</p>
+        <Painelzinho
+          itens={[
+            ["1ª parcela", brl((r.prog.sistema === "sac" ? r.sac : r.price).first.pg)],
+            ["O banco empresta", brl(r.P)],
+            [r.gap === 0 ? "Entrada" : "Falta juntar", r.gap === 0 ? "Coberta" : brl(r.gap)],
+          ]}
+        />
         {rendaTravaOEmprestimo(r) && <PorQueAEntrada r={r} perfil={perfil} />}
       </div>
-
-      <Ajustar perfil={perfil} r={r} mudar={mudar} onRefazer={onRefazer} quitando={semFolga} className={PAINEL} />
 
       <div className={RESTO}>
       <ProximoPasso tarefas={tarefas} />
@@ -194,6 +213,20 @@ export function Resultado({ perfil, exemplo, mudar, onRefazer }: Props) {
       <Relatar contexto="simulador:resultado" />
       </div>
     </section>
+  );
+}
+
+/** Os três números que mais mudam quando a pessoa mexe nos controles. */
+function Painelzinho({ itens }: { itens: [string, string][] }) {
+  return (
+    <dl className="grid grid-cols-3 gap-2 sm:gap-3">
+      {itens.map(([t, v]) => (
+        <div key={t} className="flex flex-col gap-0.5 rounded-xl border border-line bg-surface px-3 py-2.5 sm:px-4 sm:py-3">
+          <dt className="text-[13px] text-ink-2 sm:text-sm">{t}</dt>
+          <dd className="font-display text-base font-semibold tabular-nums sm:text-2xl">{v}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
