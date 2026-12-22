@@ -52,7 +52,7 @@ export function SimuladorCasa({ preco, avaliacao, tipo, uf, itbiPct, rendaMinima
       avalReal: avaliacao,
     });
     if (r.blocked) return { bloqueio: r.blocked } as const;
-    const custos = custosDaCompra({ uf, valor: preco, financiado: r.P, itbiPct, primeiroImovelSfh: true });
+    const custos = custosDaCompra({ uf, valor: preco, financiado: r.P, itbiPct, primeiroImovelSfh: true, mcmv: r.prog.mcmv });
     const fgtsNaEntrada = Math.min(r.fgtsUse, r.entrada);
     return {
       bloqueio: null,

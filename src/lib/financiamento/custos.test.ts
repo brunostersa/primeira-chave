@@ -49,10 +49,16 @@ describe("custos da compra", () => {
     const c = custosDaCompra({ ...base, uf: "SP" });
     expect(c.itbi).toBe(9_000);
     expect(c.registro).toBe(5_425.43);
-    expect(c.avaliacao).toBe(1_500);
-    expect(c.total).toBe(15_925.43);
-    expect(c.pct).toBeCloseTo(5.31, 2);
+    // tarifa da Caixa no FGTS/MCMV: 1,5% do financiado
+    expect(c.avaliacao).toBe(3_600);
+    expect(c.total).toBe(18_025.43);
+    expect(c.pct).toBeCloseTo(6.01, 2);
     expect(c.exato).toBe(true);
+  });
+
+  it("SBPE: tarifa de avaliação fixa da Caixa", () => {
+    const c = custosDaCompra({ ...base, uf: "SP", mcmv: false });
+    expect(c.avaliacao).toBe(954.13);
   });
 
   it("primeiro imóvel pelo SFH: metade do registro", () => {

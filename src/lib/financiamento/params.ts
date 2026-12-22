@@ -12,7 +12,12 @@ export const PARAMS = {
   prazoMax: 420, // meses
   itbi: 3, // % do imóvel (varia por cidade)
   cartorio: 1.5,
-  avaliacao: 0.5,
+  // Tarifa de avaliação (Tabela de Tarifas PF da Caixa, divulgada em 01/10/2026, vigente desde 14/11/2025):
+  // FGTS, MCMV, Pró-Cotista e Classe Média: 1,5% do valor financiado (dispensada se o imóvel é de
+  // empreendimento financiado pela Caixa). SBPE residencial: R$ 841,44 a R$ 954,13 (usamos o teto).
+  avaliacaoFgts: 1.5, // % do valor financiado
+  avaliacaoSbpe: 954.13, // R$ por imóvel
+  avaliacao: 1.2, // estimativa em % do imóvel para tabelas: 1,5% sobre 80% financiado
   taxaAdm: 25, // R$/mês
   dfi: 0.0071, // seguro de danos, % do imóvel ao mês
   // Portaria MCID 333/2026 (rendas) e Conselho Curador do FGTS 03/2026 (tetos F3/F4).

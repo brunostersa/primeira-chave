@@ -26,7 +26,7 @@ const renda = rendaMinimaPara(PRECO / (PARAMS.mcmvLtv / 100))!.renda;
 const perfil = { ...PERFIL_VAZIO, quem: "sozinho" as const, idade: 31, renda, dividasOpt: "nao" as const, reservaOpt: "nada" as const, fgtsOpt: "nao" as const, imovel: "nao" as const, nome: "sim" as const, achou: "sim" as const, valor: PRECO };
 const comum = calcular({ ...perfil, avaliou: true, avalReal: PRECO }) as Resultado;
 const segredo = calcular({ ...perfil, avaliou: true, avalReal: PRECO / (PARAMS.mcmvLtv / 100) }) as Resultado;
-const custosPct = PARAMS.itbi + PARAMS.cartorio + PARAMS.avaliacao;
+const custosPct = (PARAMS.itbi + PARAMS.cartorio + PARAMS.avaliacao).toLocaleString("pt-BR");
 /** Quanto acima do preço a avaliação precisa ficar para zerar a entrada (25% com cota de 80%). */
 const acima = Math.round(10000 / PARAMS.mcmvLtv) - 100;
 
