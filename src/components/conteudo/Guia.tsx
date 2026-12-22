@@ -8,6 +8,7 @@ import { Relatar } from "./Relatar";
 import { FOTO_HOME } from "@/lib/conteudo/fotos";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { cn } from "@/components/ui/utils";
 import { Eyebrow } from "@/components/ui/badge";
 import { ETAPAS } from "@/lib/conteudo/arvore";
 import { CartaoPagina, faqJsonLd, Perguntas, slugSecao, type Pergunta } from "./pecas";
@@ -31,6 +32,7 @@ export function Guia({
   faq,
   indice = [],
   h1,
+  topo,
   children,
 }: {
   id: string;
@@ -41,6 +43,8 @@ export function Guia({
   /** A resposta curta, logo abaixo do título: número primeiro. */
   resposta: ReactNode;
   faq: Pergunta[];
+  /** Ferramenta logo abaixo do título: a página vira enxuta, sem ilustração, índice nem coluna lateral. */
+  topo?: ReactNode;
   children: ReactNode;
 }) {
   const n = no(id);
@@ -51,6 +55,7 @@ export function Guia({
   const rel = relacionados(n, 3);
   const termos = n.glossario.map((g) => no(`g-${g}`));
   const capa = capaDe(id);
+  const semLateral = !!topo;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -76,6 +81,16 @@ export function Guia({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Breadcrumbs id={id} />
       <article className="mx-auto flex max-w-6xl flex-col gap-12 px-4 pb-10 pt-8 sm:px-6">
+        {topo ? (
+          <header className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <h1 className="font-display text-[clamp(30px,4vw,44px)] font-light leading-[1.05]">{h1 ?? n.titulo}</h1>
+              <p className="text-lg text-ink-2">{n.resumo}</p>
+            </div>
+            {topo}
+            <p className="font-mono text-xs text-muted">{AVISO_REGRAS_CURTO} Não somos a Caixa nem o governo.</p>
+          </header>
+        ) : (
         <header className="grid items-center gap-8 md:grid-cols-[1.3fr_1fr]">
           <div className="flex flex-col gap-5">
             <Eyebrow>
@@ -90,15 +105,16 @@ export function Guia({
           </div>
           <TopoDaPagina id={n.id} ilustracao={n.ilustracao} className="max-w-md justify-self-center" />
         </header>
+        )}
 
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className={cn("grid grid-cols-[minmax(0,1fr)] gap-12", !semLateral && "lg:grid-cols-[minmax(0,1fr)_300px]")}>
           <div className="flex min-w-0 flex-col gap-12">
             <Card variant="strong" className="flex flex-col gap-2">
               <Eyebrow>Resposta curta</Eyebrow>
               <div className="text-[19px] leading-relaxed [&_b]:font-semibold">{resposta}</div>
             </Card>
 
-            {indice.length >= 3 && (
+            {!topo && indice.length >= 3 && (
               <nav aria-label="Nesta página" className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-line p-5">
                 <Eyebrow>Nesta página</Eyebrow>
                 <ol className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
@@ -120,43 +136,45 @@ export function Guia({
             <Relatar contexto={`guia:${n.id}`} className="border-t border-line pt-4" />
           </div>
 
-          <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
-            {/* Duas colunas quando o card tem espaço (no celular); na coluna estreita, a foto vai em cima. */}
-            <Card variant="mark" className="@container overflow-hidden p-0 sm:p-0">
-              <div className="grid @md:grid-cols-2">
-                <div className="flex flex-col gap-3 p-5 sm:p-6">
-                  <Poupando className="h-28 w-auto max-w-full self-start" />
-                  <b className="font-display text-xl leading-tight">{tool.id === "simulador" ? "Simule o seu financiamento" : "Calcule o seu caso"}</b>
-                  <span className="text-[15px]">{tool.resumo}</span>
-                  <Button asChild className="h-auto min-h-11 self-start whitespace-normal py-2.5 text-left">
-                    <Link href={tool.slug}>{tool.id === "simulador" ? "Abrir o simulador" : tool.titulo}</Link>
-                  </Button>
+          {!semLateral && (
+            <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+              {/* Duas colunas quando o card tem espaço (no celular); na coluna estreita, a foto vai em cima. */}
+              <Card variant="mark" className="@container overflow-hidden p-0 sm:p-0">
+                <div className="grid @md:grid-cols-2">
+                  <div className="flex flex-col gap-3 p-5 sm:p-6">
+                    <Poupando className="h-28 w-auto max-w-full self-start" />
+                    <b className="font-display text-xl leading-tight">{tool.id === "simulador" ? "Simule o seu financiamento" : "Calcule o seu caso"}</b>
+                    <span className="text-[15px]">{tool.resumo}</span>
+                    <Button asChild className="h-auto min-h-11 self-start whitespace-normal py-2.5 text-left">
+                      <Link href={tool.slug}>{tool.id === "simulador" ? "Abrir o simulador" : tool.titulo}</Link>
+                    </Button>
+                  </div>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- export estático, imagens já otimizadas em webp */}
+                  <img
+                    src={FOTO_HOME.src}
+                    alt={FOTO_HOME.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="-order-1 aspect-[16/9] w-full object-cover @md:order-none @md:aspect-auto @md:h-full"
+                    style={{ objectPosition: FOTO_HOME.pos ?? "center" }}
+                  />
                 </div>
-                {/* eslint-disable-next-line @next/next/no-img-element -- export estático, imagens já otimizadas em webp */}
-                <img
-                  src={FOTO_HOME.src}
-                  alt={FOTO_HOME.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="-order-1 aspect-[16/9] w-full object-cover @md:order-none @md:aspect-auto @md:h-full"
-                  style={{ objectPosition: FOTO_HOME.pos ?? "center" }}
-                />
-              </div>
-            </Card>
-            {termos.length > 0 && (
-              <Card className="flex flex-col gap-2">
-                <Eyebrow>Termos desta página</Eyebrow>
-                <dl className="flex flex-col gap-2 text-sm">
-                  {termos.map((t) => (
-                    <div key={t.id}>
-                      <dt className="font-semibold">{t.titulo}</dt>
-                      <dd className="text-ink-2">{t.resumo}</dd>
-                    </div>
-                  ))}
-                </dl>
               </Card>
-            )}
-          </aside>
+              {termos.length > 0 && (
+                <Card className="flex flex-col gap-2">
+                  <Eyebrow>Termos desta página</Eyebrow>
+                  <dl className="flex flex-col gap-2 text-sm">
+                    {termos.map((t) => (
+                      <div key={t.id}>
+                        <dt className="font-semibold">{t.titulo}</dt>
+                        <dd className="text-ink-2">{t.resumo}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </Card>
+              )}
+            </aside>
+          )}
         </div>
 
         <nav aria-label="Continue a jornada" className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">

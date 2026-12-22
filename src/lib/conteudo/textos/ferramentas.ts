@@ -340,4 +340,59 @@ export const TEXTOS_FERRAMENTAS: Record<string, Texto> = {
       { q: "Onde e como pago o imposto da venda?", a: "No GCAP, o programa de ganho de capital da Receita Federal, grátis no site da Receita (gov.br). Você informa a compra, a venda e o que abate; o programa calcula o imposto e gera o DARF, a guia que se paga no app do banco até o último dia útil do mês seguinte à venda. Dá para fazer sozinho ou pedir a um contador. Depois, o arquivo do GCAP é importado na declaração anual do imposto de renda." },
     ],
   },
+
+  "simulador-venda": {
+    tituloSeo: "Simulador de venda de imóvel: quanto fica no seu bolso",
+    h1: "Simulador de venda de imóvel",
+    ferramentaNoTopo: "simulador-venda",
+    descricao: "Simulador de venda de imóvel: comissão do corretor, quem paga ITBI e cartório, certidões, dívidas e imposto, e quanto fica no seu bolso.",
+    resposta: "Informe o preço e como vai vender. O simulador de venda de imóvel tira a **comissão do corretor**, as **certidões** e as dívidas a quitar, e mostra **quanto fica no seu bolso**, quanto o banco do comprador paga e quanto o comprador precisa ter, pela **[avaliação](g:avaliacao)**. Se quiser, inclua no fim o **[imposto sobre o lucro](g:ganho-de-capital)**.",
+    secoes: [
+      {
+        titulo: "O que sai do preço na venda",
+        blocos: [
+          {
+            tabela: {
+              cabecalho: ["Custo", "Quem paga", "Quanto costuma custar"],
+              linhas: [
+                ["Comissão do corretor", "Quem contratou, quase sempre o vendedor", "5% a 6% do preço fechado"],
+                ["Certidões e [matrícula](g:matricula) atualizada", "Vendedor", "Algumas centenas de reais, conforme o estado"],
+                ["Regularizar obra fora da matrícula", "Vendedor", "Depende da obra: planta, habite-se e averbação"],
+                ["Imposto sobre o lucro", "Vendedor", "15% do lucro, com isenções"],
+                ["Quitação do financiamento", "Vendedor", "O saldo devedor, no dia da venda"],
+                ["ITBI, [escritura](g:escritura) e registro", "Comprador, salvo acordo", "Perto de 4% a 5% do preço"],
+              ],
+            },
+          },
+          { p: "Pelo Código Civil, escritura e registro são do comprador, a não ser que o contrato diga outra coisa. Pagar parte deles é uma carta na manga para fechar com quem está curto de dinheiro, mas sai do seu bolso: o simulador mostra quanto." },
+        ],
+      },
+      {
+        titulo: "Corretor, imobiliária ou vender sozinho",
+        blocos: [
+          {
+            lista: [
+              "**Com corretor**: ele precifica, anuncia, filtra visitas e acompanha os papéis até o banco do comprador pagar. A comissão sai do que você recebe.",
+              "**Imobiliária com exclusividade**: só ela anuncia, por um prazo combinado. Em troca, dá para negociar uma comissão menor.",
+              "**Vender sozinho**: sem comissão, mas o anúncio, as visitas, as certidões e o contrato ficam com você. Use um [modelo de contrato](#modelos-de-contrato) e peça a um advogado para revisar.",
+            ],
+          },
+          { aviso: { titulo: "Combine a comissão por escrito", texto: "Antes de anunciar, assine com o corretor o percentual, quem paga e quando ele recebe. Evita cobrança dupla se dois corretores trouxerem o mesmo comprador." } },
+        ],
+      },
+      {
+        titulo: "Os documentos de quem vende",
+        blocos: [
+          { p: "O comprador e o banco dele vão pedir os seus documentos, os do imóvel e as certidões. A lista completa está em [documentos para vender](#documentos-vender). Tire as certidões perto da data do contrato: o banco costuma aceitar só as de até 30 dias." },
+        ],
+      },
+    ],
+    faq: [
+      { q: "Quanto custa vender um imóvel?", a: "Some a comissão do corretor (em geral 5% a 6%), as certidões, o que precisar consertar ou regularizar e o imposto sobre o lucro, se houver. ITBI e cartório são do comprador, salvo acordo." },
+      { q: "Quem paga a comissão do corretor na venda?", a: "Quem contratou o corretor, quase sempre o vendedor. Comprador e vendedor podem combinar outra divisão, desde que fique por escrito." },
+      { q: "Quem paga a escritura e o registro, o comprador ou o vendedor?", a: "O comprador, pelo Código Civil (art. 490), a não ser que o contrato diga outra coisa. O ITBI também é do comprador." },
+      { q: "Dá para vender um imóvel que ainda estou financiando?", a: "Dá. O saldo devedor é quitado com o dinheiro da venda, no dia da venda, e você recebe o que sobra. Veja os caminhos em vender imóvel financiado." },
+      { q: "Quando recebo o dinheiro se o comprador financiar?", a: "Em geral o sinal na promessa de compra e venda e o resto quando o banco do comprador paga, depois do registro do contrato no cartório: costuma levar de 30 a 60 dias depois de assinar." },
+    ],
+  },
 };
