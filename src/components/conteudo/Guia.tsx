@@ -15,6 +15,7 @@ import { capaDe } from "@/lib/conteudo/figuras";
 import { ferramenta, hubDe, no, proximoPasso, relacionados } from "@/lib/conteudo/links";
 import { PARAMS_ATUALIZADOS_EM } from "@/lib/financiamento/params";
 import { SITE } from "@/lib/site-config";
+import { dataDaPagina, fonteDaPagina } from "@/lib/ultima-alteracao";
 
 /**
  * Modelo de todo guia: tudo o que liga a página ao organismo (breadcrumb, próximo
@@ -60,13 +61,31 @@ export function Guia({
         headline: h1 ?? n.titulo,
         description: n.resumo,
         inLanguage: "pt-BR",
-        dateModified: `${PARAMS_ATUALIZADOS_EM}-01`,
+        // Data real do último commit no texto da página (a mesma do sitemap), não a das regras.
+        dateModified: dataDaPagina(fonteDaPagina(n), `${PARAMS_ATUALIZADOS_EM}-01`),
         mainEntityOfPage: `${SITE.url}${n.slug}`,
         ...(capa && { image: `${SITE.url}${capa.url}` }),
         author: { "@id": `${SITE.url}/#org` },
         publisher: { "@id": `${SITE.url}/#org` },
         about: n.termos.slice(0, 3).map(([t]) => t),
       },
+      // Calculadoras: além do texto, a ferramenta em si (o que o assistente de IA pode indicar).
+      ...(n.tipo === "ferramenta"
+        ? [
+            {
+              "@type": "WebApplication",
+              name: n.titulo,
+              url: `${SITE.url}${n.slug}`,
+              description: n.resumo,
+              applicationCategory: "FinanceApplication",
+              operatingSystem: "Web",
+              inLanguage: "pt-BR",
+              isAccessibleForFree: true,
+              offers: { "@type": "Offer", price: "0", priceCurrency: "BRL" },
+              publisher: { "@id": `${SITE.url}/#org` },
+            },
+          ]
+        : []),
       faqJsonLd(faq),
     ],
   };

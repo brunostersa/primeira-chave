@@ -91,6 +91,8 @@ else {
 const enviar = Object.keys(atual).filter((f) => anterior[f] !== atual[f]);
 const apagar = Object.keys(anterior).filter((f) => !(f in atual) && !FORA.some((r) => r.test(f)));
 console.log(`${Object.keys(atual).length} arquivos no build: ${enviar.length} para enviar, ${apagar.length} para apagar.`);
+// A lista do que mudou fica para o aviso aos buscadores (scripts/indexnow.mjs), que roda depois.
+writeFileSync(".deploy-enviados.json", JSON.stringify(enviar));
 if (SECO) {
   console.log([...enviar.map((f) => "+ " + f), ...apagar.map((f) => "- " + f)].join("\n"));
   process.exit(0);
