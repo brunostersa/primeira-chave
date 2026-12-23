@@ -1095,11 +1095,12 @@
     "titulo": "Tabela: quanto ter na mão",
     "data": "2026-12-23",
     "hora": "12:00",
-    "status": "aprovado",
+    "status": "publicado",
     "imagens": [],
     "legenda": "Quanto você precisa ter na mão para comprar? Salve a tabela.\n\nImóvel de R$ 150 mil: uns R$ 37,5 mil.\nR$ 200 mil: uns R$ 50 mil.\nR$ 250 mil: uns R$ 62,5 mil.\nR$ 300 mil: uns R$ 75 mil.\nR$ 400 mil: uns R$ 100 mil.\n\nÉ a entrada de 20% mais uns 5% para ITBI, cartório e avaliação. O ITBI muda de cidade para cidade, e o FGTS pode entrar na entrada.\n\nDá pra pagar menos de entrada? Veja no link da bio.\n\nValores estimados com base nas regras de financiamento da Caixa (Minha Casa Minha Vida) vigentes em novembro de 2026. As regras podem mudar a qualquer momento. Não é aprovação de crédito.\n\n#primeiroimovel #financiamentoimobiliario #minhacasaminhavida #casapropria #comprarimovel #entrada #itbi",
     "comentario": "Entrada menor depende da avaliação do banco: primeirachave.com.br/financiar-casa-sem-entrada",
     "video": "https://primeirachave.com.br/ig/reel-76-tabela-namao.mp4",
-    "capa_ms": 3000
+    "capa_ms": 3000,
+    "media_id": "18589832752074653"
   }
 ]
