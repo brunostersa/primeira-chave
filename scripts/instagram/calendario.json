@@ -477,12 +477,13 @@
     "titulo": "Aprovado não é fechado",
     "data": "2026-12-26",
     "hora": "12:00",
-    "status": "aprovado",
+    "status": "publicado",
     "imagens": [
       "https://primeirachave.com.br/ig/32-1.jpg"
     ],
     "legenda": "Aprovado não é fechado.\n\nA aprovação de crédito é sobre você. O imóvel ainda passa pela avaliação e pela análise de documentos. Se a avaliação vier abaixo do preço ou a matrícula tiver pendência, o negócio trava.\n\nEntenda antes de fazer a proposta: link na bio.\n\n#primeiroimovel #financiamentoimobiliario #casapropria #comprarimovel",
-    "comentario": "Regras conferidas em out/2026. Conteúdo educativo, não é aprovação. Primeira Chave não é banco nem a Caixa."
+    "comentario": "Regras conferidas em out/2026. Conteúdo educativo, não é aprovação. Primeira Chave não é banco nem a Caixa.",
+    "media_id": "18098565257285704"
   },
   {
     "n": 33,
