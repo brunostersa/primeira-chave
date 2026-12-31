@@ -503,12 +503,13 @@
     "titulo": "Condomínio",
     "data": "2026-12-31",
     "hora": "12:00",
-    "status": "aprovado",
+    "status": "publicado",
     "imagens": [
       "https://primeirachave.com.br/ig/34-1.jpg"
     ],
     "legenda": "Na conta do banco, o condomínio não entra nos 30% da renda. No seu bolso, entra todo mês.\n\nQuando for comparar apartamentos, some a parcela e o condomínio. É esse o número que você vai pagar.\n\n#primeiroimovel #financiamentoimobiliario #casapropria #comprarimovel #apartamento",
-    "comentario": "Conteúdo educativo, não é aprovação. Regras conferidas em out/2026. Primeira Chave não é banco nem a Caixa."
+    "comentario": "Conteúdo educativo, não é aprovação. Regras conferidas em out/2026. Primeira Chave não é banco nem a Caixa.",
+    "media_id": "18112725304975078"
   },
   {
     "n": 35,
